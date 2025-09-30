@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useRef } from 'react';
+import { useRef, Fragment } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import {
@@ -67,6 +67,17 @@ export function ReportDisplay({ report }: ReportDisplayProps) {
       });
     }
   };
+  
+  const renderReportContent = () => {
+    const parts = report.report.split(/<H>|<\/H>/g);
+    return parts.map((part, index) => {
+      // Even indices are regular text, odd are headings
+      if (index % 2 !== 0) {
+        return <strong key={index} className="text-blue-600 dark:text-blue-400">{part}</strong>;
+      }
+      return <Fragment key={index}>{part}</Fragment>;
+    });
+  };
 
   return (
     <Card>
@@ -91,7 +102,7 @@ export function ReportDisplay({ report }: ReportDisplayProps) {
       <CardContent>
         <div ref={reportContentRef} className="prose prose-blue dark:prose-invert max-w-none p-4 bg-muted/30 rounded-lg">
             <pre className="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-                {report.report}
+                {renderReportContent()}
             </pre>
         </div>
       </CardContent>
