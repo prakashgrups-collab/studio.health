@@ -33,9 +33,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, parse, isValid } from 'date-fns';
+import { format } from 'date-fns';
 import type { HealthReportInput } from '@/ai/flows/generate-health-report';
-import { useState } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -75,16 +74,15 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      dateOfBirth: undefined,
       gender: undefined,
-      height: '' as any,
-      weight: '' as any,
-      bodyFatPercentage: '' as any,
-      bmi: '' as any,
-      bmr: '' as any,
-      visceralFat: '' as any,
-      bodyAge: '' as any,
-      skeletalMusclePercentage: '' as any,
+      height: 0,
+      weight: 0,
+      bodyFatPercentage: 0,
+      bmi: 0,
+      bmr: 0,
+      visceralFat: 0,
+      bodyAge: 0,
+      skeletalMusclePercentage: 0,
     },
   });
 
@@ -125,49 +123,39 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
               control={form.control}
               name="dateOfBirth"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                   <FormLabel>Date of Birth</FormLabel>
-                  <div className="relative">
-                    <FormControl>
-                       <Input
-                        placeholder="MM/DD/YYYY"
-                        value={field.value ? format(field.value, 'MM/dd/yyyy') : ''}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          const date = parse(value, 'MM/dd/yyyy', new Date());
-                          if (isValid(date)) {
-                            field.onChange(date);
-                          } else {
-                            field.onChange(undefined);
-                          }
-                        }}
-                      />
-                    </FormControl>
-                    <Popover>
-                      <PopoverTrigger asChild>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
                         <Button
-                          variant="ghost"
-                          size="icon"
-                          className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground"
+                          variant={'outline'}
+                          className={cn(
+                            'w-full pl-3 text-left font-normal',
+                            !field.value && 'text-muted-foreground'
+                          )}
                         >
-                          <CalendarIcon className="h-4 w-4" />
+                          {field.value ? (
+                            format(field.value, 'PPP')
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                         </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={(date) => {
-                            field.onChange(date);
-                          }}
-                          disabled={(date) =>
-                            date > new Date() || date < new Date('1900-01-01')
-                          }
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date('1900-01-01')
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
