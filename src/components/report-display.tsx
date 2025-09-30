@@ -1,3 +1,9 @@
+
+'use client';
+
+import { useRef } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import {
   Card,
   CardContent,
@@ -14,6 +20,54 @@ interface ReportDisplayProps {
 }
 
 export function ReportDisplay({ report }: ReportDisplayProps) {
+  const reportContentRef = useRef<HTMLDivElement>(null);
+
+  const handleSavePdf = () => {
+    const input = reportContentRef.current;
+    if (input) {
+      // Temporarily change style for PDF generation to avoid issues with dark mode
+      const originalBackgroundColor = input.style.backgroundColor;
+      const originalColor = input.style.color;
+      input.style.backgroundColor = 'white';
+      input.style.color = 'black';
+      
+      const preElement = input.querySelector('pre');
+      let originalPreBg = '';
+      if(preElement) {
+        originalPreBg = preElement.style.backgroundColor;
+        preElement.style.backgroundColor = 'transparent';
+      }
+
+      html2canvas(input, {
+         scale: 2, // Increase scale for better resolution
+         useCORS: true,
+         backgroundColor: '#ffffff'
+        }).then((canvas) => {
+        // Restore original styles
+        input.style.backgroundColor = originalBackgroundColor;
+        input.style.color = originalColor;
+        if(preElement) {
+            preElement.style.backgroundColor = originalPreBg;
+        }
+
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const width = pdfWidth - 20; // with margin
+        const height = width / ratio;
+        
+        let position = 10; // top margin
+        
+        pdf.addImage(imgData, 'PNG', 10, position, width, height);
+        pdf.save('health-report.pdf');
+      });
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
@@ -24,7 +78,7 @@ export function ReportDisplay({ report }: ReportDisplayProps) {
           </CardDescription>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline">
+          <Button variant="outline" onClick={handleSavePdf}>
             <Download className="mr-2" />
             Save as PDF
           </Button>
@@ -35,7 +89,7 @@ export function ReportDisplay({ report }: ReportDisplayProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="prose prose-blue dark:prose-invert max-w-none p-4 bg-muted/30 rounded-lg">
+        <div ref={reportContentRef} className="prose prose-blue dark:prose-invert max-w-none p-4 bg-muted/30 rounded-lg">
             <pre className="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
                 {report.report}
             </pre>
