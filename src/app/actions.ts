@@ -63,6 +63,31 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const visceralFatStatus = getVisceralFatStatus(data.visceralFat);
     const skeletalMuscleStatus = getSkeletalMuscleStatus(data.skeletalMusclePercentage, data.gender);
 
+    const getHealthRisks = () => {
+        const risks = [];
+        if (data.bmi >= 25) {
+            risks.push("- **उच्च बीएमआई (High BMI):** आपका बीएमआई सामान्य से अधिक है, जो टाइप 2 मधुमेह, हृदय रोग और उच्च रक्तचाप जैसी स्थितियों के लिए एक जोखिम कारक है।");
+        }
+        if ( (data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33) ) {
+            risks.push("- **उच्च शारीरिक वसा (High Body Fat):** अतिरिक्त शारीरिक वसा, विशेष रूप से पेट के आसपास, हृदय संबंधी समस्याओं और चयापचय संबंधी विकारों का खतरा बढ़ा सकता है।");
+        }
+        if (data.visceralFat >= 10) {
+            risks.push("- **उच्च आंत का वसा (High Visceral Fat):** यह आपके अंगों के आसपास का वसा है और इसका उच्च स्तर हृदय रोग, स्ट्रोक और कुछ प्रकार के कैंसर के लिए एक गंभीर जोखिम है।");
+        }
+        if ( (data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24) ) {
+            risks.push("- **कम कंकाल की मांसपेशी (Low Skeletal Muscle):** मांसपेशियों का कम प्रतिशत चयापचय को धीमा कर सकता है और उम्र के साथ ताकत और गतिशीलता में कमी ला सकता है।");
+        }
+        if (data.bodyAge > data.age) {
+            risks.push(`- **शारीरिक आयु (Body Age):** आपकी शारीरिक आयु (${data.bodyAge}) आपकी वास्तविक आयु (${data.age}) से अधिक है, जो यह दर्शाता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।`);
+        }
+
+        if (risks.length === 0) {
+            return "आपकी रिपोर्ट के आधार पर, कोई महत्वपूर्ण तत्काल स्वास्थ्य जोखिम नहीं पाए गए हैं। यह एक उत्कृष्ट संकेत है! हालांकि, एक स्वस्थ जीवन शैली बनाए रखना और भविष्य में किसी भी संभावित जोखिम को रोकने के लिए नियमित रूप से अपने स्वास्थ्य की निगरानी करना महत्वपूर्ण है।";
+        }
+
+        return "आपकी रिपोर्ट के आधार पर, निम्नलिखित संभावित स्वास्थ्य जोखिमों पर ध्यान देने की आवश्यकता है:\n\n" + risks.join("\n\n");
+    }
+
     const report = `
 <H>================================</H>
 <H>**व्यक्तिगत स्वास्थ्य रिपोर्ट**</H>
@@ -99,6 +124,12 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 
 <H>**6. बेसल मेटाबोलिक रेट (BMR):**</H> ${data.bmr} कैलोरी/दिन
    - **स्पष्टीकरण:** बेसल मेटाबोलिक रेट (बीएमआर) वह ऊर्जा या कैलोरी की मात्रा है जो आपके शरीर को आराम की स्थिति में बुनियादी कार्यों (जैसे सांस लेना, रक्त परिसंचरण) को बनाए रखने के लिए चाहिए। यह जानना वजन प्रबंधन के लिए महत्वपूर्ण है, क्योंकि यह आपको यह समझने में मदद करता है कि आपको प्रतिदिन कितनी कैलोरी का सेवन करना चाहिए।
+
+<H>--------------------------------</H>
+<H>**समग्र स्वास्थ्य जोखिम**</H>
+<H>--------------------------------</H>
+
+${getHealthRisks()}
 
 `;
     return { report };
