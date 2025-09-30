@@ -17,9 +17,10 @@ import type { HealthReportOutput } from '@/ai/flows/generate-health-report';
 
 interface ReportDisplayProps {
   report: HealthReportOutput;
+  name: string;
 }
 
-export function ReportDisplay({ report }: ReportDisplayProps) {
+export function ReportDisplay({ report, name }: ReportDisplayProps) {
   const reportContentRef = useRef<HTMLDivElement>(null);
 
   const handleSavePdf = () => {
@@ -63,7 +64,8 @@ export function ReportDisplay({ report }: ReportDisplayProps) {
         let position = 10; // top margin
         
         pdf.addImage(imgData, 'PNG', 10, position, width, height);
-        pdf.save('health-report.pdf');
+        const fileName = `${name.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
+        pdf.save(fileName);
       });
     }
   };

@@ -15,6 +15,7 @@ export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasApiKey, setHasApiKey] = useState<boolean | null>(null);
+  const [patientName, setPatientName] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export default function Home() {
   const handleFormSubmit = async (data: HealthReportInput) => {
     setIsLoading(true);
     setReport(null);
+    setPatientName(data.name);
     try {
       const result = await handleGenerateReport(data);
       if (result.error) {
@@ -90,7 +92,7 @@ export default function Home() {
         </Card>
       )}
 
-      {report && <ReportDisplay report={report} />}
+      {report && <ReportDisplay report={report} name={patientName} />}
     </div>
   );
 }
