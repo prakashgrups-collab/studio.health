@@ -55,15 +55,26 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = canvasWidth / canvasHeight;
-        const width = pdfWidth - 20; // with margin
-        const height = width / ratio;
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = imgWidth / imgHeight;
         
+        const widthInPdf = pdfWidth - 20; // margin 10mm on each side
+        const heightInPdf = widthInPdf / ratio;
+
+        let heightLeft = heightInPdf;
         let position = 10; // top margin
+
+        pdf.addImage(imgData, 'PNG', 10, position, widthInPdf, heightInPdf);
+        heightLeft -= (pdfHeight - 20); // page height with margin
+
+        while (heightLeft > 0) {
+          position = heightLeft - heightInPdf + 10; // move to next content block
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, widthInPdf, heightInPdf);
+          heightLeft -= (pdfHeight - 20);
+        }
         
-        pdf.addImage(imgData, 'PNG', 10, position, width, height);
         const fileName = `${name.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
         pdf.save(fileName);
       });
