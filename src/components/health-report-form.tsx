@@ -41,7 +41,8 @@ const formSchema = z.object({
   bmi: z.coerce.number().positive('BMI must be a positive number.'),
   bmr: z.coerce.number().int().positive('BMR must be a positive number.'),
   visceralFat: z.coerce.number().int().positive('Visceral Fat must be a positive number.'),
-  musclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
+  bodyAge: z.coerce.number().int().positive('Body Age must be a positive number.'),
+  skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
 });
 
 interface HealthReportFormProps {
@@ -62,7 +63,8 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
       bmi: undefined,
       bmr: undefined,
       visceralFat: undefined,
-      musclePercentage: undefined,
+      bodyAge: undefined,
+      skeletalMusclePercentage: undefined,
     },
   });
 
@@ -206,14 +208,27 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 </FormItem>
               )}
             />
-            <FormField
+             <FormField
               control={form.control}
-              name="musclePercentage"
+              name="bodyAge"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Muscle %</FormLabel>
+                  <FormLabel>Body Age</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 45" {...field} />
+                    <Input type="number" placeholder="e.g., 28" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="skeletalMusclePercentage"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Skeletal Muscle %</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 35" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

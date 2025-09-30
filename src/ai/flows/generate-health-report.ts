@@ -21,7 +21,8 @@ const HealthReportInputSchema = z.object({
   bmi: z.number().describe('User\u0027s BMI'),
   bmr: z.number().describe('User\u0027s BMR'),
   visceralFat: z.number().describe('User\u0027s visceral fat level'),
-  musclePercentage: z.number().describe('User\u0027s muscle percentage'),
+  bodyAge: z.number().describe('User\u0027s body age'),
+  skeletalMusclePercentage: z.number().describe('User\u0027s skeletal muscle percentage'),
 });
 export type HealthReportInput = z.infer<typeof HealthReportInputSchema>;
 
@@ -44,8 +45,9 @@ const generateHealthReportPrompt = ai.definePrompt({
 
   - Personal Information (Name, Age, Gender)
   - BMI and Weight Status
-  - Analysis of Body Fat, Visceral Fat, Muscles
+  - Analysis of Body Fat, Visceral Fat
   - Body Age
+  - Skeletal Muscle
   - Potential Health Risks (Diabetes, Heart Issues, etc.)
   - Improvement Suggestions (Diet, Exercise, Lifestyle)
 
@@ -59,7 +61,8 @@ const generateHealthReportPrompt = ai.definePrompt({
   BMI: {{{bmi}}}
   BMR: {{{bmr}}}
   Visceral Fat: {{{visceralFat}}}
-  Muscle: {{{musclePercentage}}}%
+  Body Age: {{{bodyAge}}}
+  Skeletal Muscle: {{{skeletalMusclePercentage}}}%
 
   Ensure the report is detailed, easy to understand, and provides actionable advice.  The final report must be in Hindi.
   `,

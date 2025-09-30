@@ -13,7 +13,8 @@ const HealthReportInputSchema = z.object({
   bmi: z.number().describe("User's BMI"),
   bmr: z.number().describe("User's BMR"),
   visceralFat: z.number().describe("User's visceral fat level"),
-  musclePercentage: z.number().describe("User's muscle percentage"),
+  bodyAge: z.number().describe("User's body age"),
+  skeletalMusclePercentage: z.number().describe("User's skeletal muscle percentage"),
 });
 
 function getBmiStatus(bmi: number): string {
@@ -43,13 +44,15 @@ function getVisceralFatStatus(level: number): string {
     return 'बहुत अधिक (Very high)';
 }
 
-function getMusclePercentageStatus(percentage: number, gender: string): string {
+function getSkeletalMuscleStatus(percentage: number, gender: string): string {
     if (gender === 'Male') {
         if (percentage < 33) return 'कम (Low)';
-        return 'सामान्य (Normal)';
+        if (percentage >= 33 && percentage <= 40) return 'सामान्य (Normal)';
+        return 'उच्च (High)';
     } else { // Female
         if (percentage < 24) return 'कम (Low)';
-        return 'सामान्य (Normal)';
+        if (percentage >= 24 && percentage <= 30) return 'सामान्य (Normal)';
+        return 'उच्च (High)';
     }
 }
 
@@ -58,7 +61,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const bmiStatus = getBmiStatus(data.bmi);
     const bodyFatStatus = getBodyFatStatus(data.bodyFatPercentage, data.gender);
     const visceralFatStatus = getVisceralFatStatus(data.visceralFat);
-    const musclePercentageStatus = getMusclePercentageStatus(data.musclePercentage, data.gender);
+    const skeletalMuscleStatus = getSkeletalMuscleStatus(data.skeletalMusclePercentage, data.gender);
 
     const report = `
 ================================
@@ -87,28 +90,16 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
    - स्थिति: ${visceralFatStatus}
    - स्पष्टीकरण: यह आपके पेट के अंगों के आसपास जमा होने वाला वसा है। इसका उच्च स्तर हृदय रोग और टाइप 2 मधुमेह जैसी गंभीर स्वास्थ्य समस्याओं के बढ़ते जोखिम से जुड़ा है।
 
-4. मांसपेशी प्रतिशत (Muscle %): ${data.musclePercentage}%
-   - स्थिति: ${musclePercentageStatus}
-   - स्पष्टीकरण: यह आपके शरीर में मांसपेशियों के प्रतिशत का प्रतिनिधित्व करता है। उच्च मांसपेशी प्रतिशत एक स्वस्थ चयापचय (metabolism) में योगदान देता है और शरीर को मजबूत बनाए रखता है।
+4. कंकाल की मांसपेशी (Skeletal Muscle): ${data.skeletalMusclePercentage}%
+   - स्थिति: ${skeletalMuscleStatus}
+   - स्पष्टीकरण: यह उन मांसपेशियों का प्रतिशत है जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को स्थानांतरित करने में मदद करती हैं। एक स्वस्थ कंकाल की मांसपेशी प्रतिशत बेहतर चयापचय और समग्र शक्ति के लिए महत्वपूर्ण है।
 
-5. बेसल मेटाबोलिक रेट (BMR): ${data.bmr} कैलोरी/दिन
+5. शारीरिक आयु (Body Age): ${data.bodyAge} वर्ष
+   - स्पष्टीकरण: शारीरिक आयु आपके शरीर की चयापचय दर और समग्र स्वास्थ्य के आधार पर एक अनुमान है। यदि आपकी शारीरिक आयु आपकी वास्तविक आयु से कम है, तो यह एक अच्छा संकेत है। यदि यह अधिक है, तो यह संकेत दे सकता है कि आपको अपनी जीवनशैली में सुधार करने की आवश्यकता है।
+
+6. बेसल मेटाबोलिक रेट (BMR): ${data.bmr} कैलोरी/दिन
    - स्पष्टीकरण: BMR उन कैलोरी की संख्या है जो आपका शरीर आराम करते समय जलाता है। यह आपके शरीर को जीवित रखने के लिए आवश्यक न्यूनतम ऊर्जा है। इसे जानने से आपको अपने वजन प्रबंधन के लिए कैलोरी की जरूरत को समझने में मदद मिलती है।
 
---------------------------------
-विस्तृत विश्लेषण और सुझाव
---------------------------------
-
-**वजन और बीएमआई:**
-आपका बीएमआई ${bmiStatus} श्रेणी में है।
-${bmiStatus === 'सामान्य वजन (Normal weight)' ? 'यह एक बहुत अच्छी बात है! इसे बनाए रखने की कोशिश करें।' : (bmiStatus === 'कम वजन (Underweight)' ? 'आपको स्वस्थ तरीके से वजन बढ़ाने पर ध्यान देना चाहिए। अपने आहार में प्रोटीन और स्वस्थ वसा शामिल करें।' : 'आपको वजन कम करने पर विचार करना चाहिए ताकि आप एक स्वस्थ सीमा में आ सकें।')}
-
-**शारीरिक संरचना:**
-आपका शारीरिक वसा प्रतिशत ${bodyFatStatus} है और आंत का वसा स्तर ${visceralFatStatus} है।
-${bodyFatStatus !== 'स्वस्थ (Healthy)' || visceralFatStatus !== 'स्वस्थ (Healthy)' ? 'आपके वसा का स्तर आदर्श सीमा में नहीं है। हृदय व्यायाम (cardio) और शक्ति प्रशिक्षण (strength training) दोनों को अपने रूटीन में शामिल करने से वसा कम करने और मांसपेशियों को बढ़ाने में मदद मिल सकती है।' : 'आपकी शारीरिक संरचना स्वस्थ श्रेणी में है। बहुत बढ़िया!'}
-
-**मांसपेशियों का स्वास्थ्य:**
-आपका मांसपेशी प्रतिशत ${musclePercentageStatus} है।
-${musclePercentageStatus === 'कम (Low)' ? 'मांसपेशियों को बढ़ाने के लिए, अपने आहार में पर्याप्त प्रोटीन शामिल करें और नियमित रूप से शक्ति प्रशिक्षण (जैसे वजन उठाना) करें।' : 'आपकी मांसपेशियों का प्रतिशत सामान्य है, जो आपके चयापचय और समग्र शक्ति के लिए अच्छा है।'}
 `;
     return { report };
 }
