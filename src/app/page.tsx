@@ -7,11 +7,9 @@ import { HealthReportForm } from '@/components/health-report-form';
 import { ReportDisplay } from '@/components/report-display';
 import { handleGenerateReport, isApiKeySet } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
 
 export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
@@ -51,40 +49,6 @@ export default function Home() {
       setIsLoading(false);
     }
   };
-  
-  const ApiKeyMissing = () => (
-    <Alert variant="destructive">
-      <Terminal className="h-4 w-4" />
-      <AlertTitle>Missing Gemini API Key</AlertTitle>
-      <AlertDescription>
-        <p>To use the AI features of this app, you need a Gemini API key.</p>
-        <ol className="list-decimal pl-5 mt-2 space-y-1">
-            <li>
-              Visit{' '}
-              <a
-                href="https://aistudio.google.com/app/apikey"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline"
-              >
-                Google AI Studio
-              </a>{' '}
-              to create an API key.
-            </li>
-            <li>
-              Create a file named <code>.env.local</code> in the root of your project.
-            </li>
-            <li>
-              Add the following line to your <code>.env.local</code> file:
-              <pre className="p-2 my-2 rounded-md bg-gray-800 text-white font-mono text-sm">
-                GEMINI_API_KEY=YOUR_API_KEY_HERE
-              </pre>
-            </li>
-            <li>Restart your development server.</li>
-          </ol>
-      </AlertDescription>
-    </Alert>
-  );
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -94,11 +58,21 @@ export default function Home() {
         </h1>
       </div>
       <p className="text-muted-foreground">
-        Enter your health data below to generate a comprehensive, AI-powered
-        health report in Hindi.
+        Enter your health data below to generate a comprehensive health report in Hindi.
       </p>
       
-      {hasApiKey === false && <ApiKeyMissing />}
+      {hasApiKey === null && (
+         <Card>
+          <CardContent className="p-6">
+            <Skeleton className="h-8 w-1/2 mb-4" />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      )}
       {hasApiKey === true && <HealthReportForm onSubmit={handleFormSubmit} isLoading={isLoading} />}
       
       {(isLoading || report) && hasApiKey && <Separator className="my-8" />}
