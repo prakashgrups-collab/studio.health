@@ -45,6 +45,7 @@ const formSchema = z.object({
   height: z.coerce.number().positive('Height must be a positive number.'),
   weight: z.coerce.number().positive('Weight must be a positive number.'),
   bodyFatPercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
+  subcutaneousFat: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
   bmi: z.coerce.number().positive('BMI must be a positive number.'),
   bmr: z.coerce.number().int().positive('BMR must be a positive number.'),
   visceralFat: z.coerce.number().int().positive('Visceral Fat must be a positive number.'),
@@ -78,6 +79,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
       height: 0,
       weight: 0,
       bodyFatPercentage: 0,
+      subcutaneousFat: 0,
       bmi: 0,
       bmr: 0,
       visceralFat: 0,
@@ -195,7 +197,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Height (cm)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 175" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 175" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -208,7 +210,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Weight (kg)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 70" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 70" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -221,7 +223,20 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Body Fat %</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 22" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 22" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="subcutaneousFat"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Subcutaneous Fat %</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 15" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -234,7 +249,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>BMI</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 22.9" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 22.9" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -247,20 +262,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>BMR</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 1600" {...field} value={field.value || ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="visceralFat"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Visceral Fat</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 8" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 1600" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -268,12 +270,25 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
             />
              <FormField
               control={form.control}
+              name="visceralFat"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Visceral Fat</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 8" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="bodyAge"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Body Age</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 28" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 28" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -286,7 +301,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Skeletal Muscle %</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 35" {...field} value={field.value || ''} />
+                    <Input type="number" placeholder="e.g., 35" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

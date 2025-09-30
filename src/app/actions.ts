@@ -10,6 +10,7 @@ const HealthReportInputSchema = z.object({
   height: z.number().describe("User's height in cm"),
   weight: z.number().describe("User's weight in kg"),
   bodyFatPercentage: z.number().describe("User's body fat percentage"),
+  subcutaneousFat: z.number().describe("User's subcutaneous fat percentage"),
   bmi: z.number().describe("User's BMI"),
   bmr: z.number().describe("User's BMR"),
   visceralFat: z.number().describe("User's visceral fat level"),
@@ -38,6 +39,18 @@ function getBodyFatStatus(percentage: number, gender: string): string {
     }
 }
 
+function getSubcutaneousFatStatus(percentage: number, gender: string): string {
+    if (gender === 'Male') {
+        if (percentage < 8.6) return 'कम (Low)';
+        if (percentage <= 16.7) return 'सामान्य (Normal)';
+        return 'उच्च (High)';
+    } else { // Female
+        if (percentage < 18.5) return 'कम (Low)';
+        if (percentage <= 28.7) return 'सामान्य (Normal)';
+        return 'उच्च (High)';
+    }
+}
+
 function getVisceralFatStatus(level: number): string {
     if (level < 10) return 'स्वस्थ (Healthy)';
     if (level < 15) return 'अधिक (High)';
@@ -60,6 +73,7 @@ function getSkeletalMuscleStatus(percentage: number, gender: string): string {
 function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const bmiStatus = getBmiStatus(data.bmi);
     const bodyFatStatus = getBodyFatStatus(data.bodyFatPercentage, data.gender);
+    const subcutaneousFatStatus = getSubcutaneousFatStatus(data.subcutaneousFat, data.gender);
     const visceralFatStatus = getVisceralFatStatus(data.visceralFat);
     const skeletalMuscleStatus = getSkeletalMuscleStatus(data.skeletalMusclePercentage, data.gender);
 
@@ -111,18 +125,22 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
    - **स्थिति:** ${bodyFatStatus}
    - **स्पष्टीकरण:** यह आपके शरीर के कुल वजन में से वसा के हिस्से को प्रतिशत में मापता है। ऊर्जा भंडारण, विटामिन अवशोषण और हार्मोन विनियमन के लिए शारीरिक वसा आवश्यक है। हालांकि, "${bodyFatStatus}" श्रेणी का मतलब है कि वसा का स्तर आदर्श सीमा से बाहर हो सकता है, जिससे स्वास्थ्य संबंधी समस्याएं हो सकती हैं।
 
-<H>**3. आंत का वसा (Visceral Fat):**</H> स्तर ${data.visceralFat}
+<H>**3. चमड़े के नीचे की वसा (Subcutaneous Fat):**</H> ${data.subcutaneousFat}%
+   - **स्थिति:** ${subcutaneousFatStatus}
+   - **स्पष्टीकरण:** यह वसा त्वचा के ठीक नीचे पाया जाता है और शरीर के तापमान को नियंत्रित करने में मदद करता है। आपका "${subcutaneousFatStatus}" स्तर यह इंगित करता है कि क्या यह एक स्वस्थ सीमा के भीतर है।
+
+<H>**4. आंत का वसा (Visceral Fat):**</H> स्तर ${data.visceralFat}
    - **स्थिति:** ${visceralFatStatus}
    - **स्पष्टीकरण:** यह वसा आपके पेट के अंगों, जैसे कि यकृत, अग्न्याशय और आंतों के आसपास जमा होता है। यह चयापचय सिंड्रोम, टाइप 2 मधुमेह और हृदय रोग जैसी गंभीर स्वास्थ्य स्थितियों के लिए एक महत्वपूर्ण जोखिम कारक है। आपका "${visceralFatStatus}" स्तर यह दर्शाता है कि आपको जीवनशैली में बदलाव पर विचार करने की आवश्यकता हो सकती है।
 
-<H>**4. कंकाल की मांसपेशी (Skeletal Muscle):**</H> ${data.skeletalMusclePercentage}%
+<H>**5. कंकाल की मांसपेशी (Skeletal Muscle):**</H> ${data.skeletalMusclePercentage}%
    - **स्थिति:** ${skeletalMuscleStatus}
    - **स्पष्टीकरण:** यह उन मांसपेशियों का प्रतिशत है जो आपकी हड्डियों से जुड़ी होती हैं और शरीर की गति, मुद्रा और शक्ति के लिए जिम्मेदार होती हैं। एक स्वस्थ कंकाल की मांसपेशी प्रतिशत चयापचय को बढ़ावा देता है और उम्र बढ़ने के साथ ताकत बनाए रखने में मदद करता है। आपका "${skeletalMuscleStatus}" स्तर आपकी वर्तमान मांसपेशियों की स्थिति को इंगित करता है।
 
-<H>**5. शारीरिक आयु (Body Age):**</H> ${data.bodyAge} वर्ष
+<H>**6. शारीरिक आयु (Body Age):**</H> ${data.bodyAge} वर्ष
    - **स्पष्टीकरण:** शारीरिक आयु आपके शरीर की चयापचय दर (BMR) और अन्य स्वास्थ्य संकेतकों के आधार पर एक गणना है। यह आपकी वास्तविक आयु की तुलना में आपके शरीर के समग्र स्वास्थ्य और फिटनेस का अनुमान लगाता है। यदि आपकी शारीरिक आयु आपकी वास्तविक आयु से अधिक है, तो यह संकेत हो सकता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।
 
-<H>**6. बेसल मेटाबोलिक रेट (BMR):**</H> ${data.bmr} कैलोरी/दिन
+<H>**7. बेसल मेटाबोलिक रेट (BMR):**</H> ${data.bmr} कैलोरी/दिन
    - **स्पष्टीकरण:** बेसल मेटाबोलिक रेट (बीएमआर) वह ऊर्जा या कैलोरी की मात्रा है जो आपके शरीर को आराम की स्थिति में बुनियादी कार्यों (जैसे सांस लेना, रक्त परिसंचरण) को बनाए रखने के लिए चाहिए। यह जानना वजन प्रबंधन के लिए महत्वपूर्ण है, क्योंकि यह आपको यह समझने में मदद करता है कि आपको प्रतिदिन कितनी कैलोरी का सेवन करना चाहिए।
 
 <H>--------------------------------</H>

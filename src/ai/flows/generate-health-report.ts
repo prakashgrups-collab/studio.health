@@ -18,6 +18,7 @@ const HealthReportInputSchema = z.object({
   height: z.number().describe('User\u0027s height in cm'),
   weight: z.number().describe('User\u0027s weight in kg'),
   bodyFatPercentage: z.number().describe('User\u0027s body fat percentage'),
+  subcutaneousFat: z.number().describe("User's subcutaneous fat percentage"),
   bmi: z.number().describe('User\u0027s BMI'),
   bmr: z.number().describe('User\u0027s BMR'),
   visceralFat: z.number().describe('User\u0027s visceral fat level'),
@@ -45,7 +46,7 @@ const generateHealthReportPrompt = ai.definePrompt({
 
   - Personal Information (Name, Age, Gender)
   - BMI and Weight Status
-  - Analysis of Body Fat, Visceral Fat
+  - Analysis of Body Fat, Subcutaneous Fat, and Visceral Fat
   - Body Age
   - Skeletal Muscle
   - Potential Health Risks (Diabetes, Heart Issues, etc.)
@@ -58,6 +59,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   Height: {{{height}}} cm
   Weight: {{{weight}}} kg
   Body Fat: {{{bodyFatPercentage}}}%
+  Subcutaneous Fat: {{{subcutaneousFat}}}%
   BMI: {{{bmi}}}
   BMR: {{{bmr}}}
   Visceral Fat: {{{visceralFat}}}
