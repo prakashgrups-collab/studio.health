@@ -1,3 +1,75 @@
+'use client';
+
+import { useState } from 'react';
+import type { HealthReportInput, HealthReportOutput } from '@/ai/flows/generate-health-report';
+import { HealthReportForm } from '@/components/health-report-form';
+import { ReportDisplay } from '@/components/report-display';
+import { handleGenerateReport } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
+
 export default function Home() {
-  return <></>;
+  const [report, setReport] = useState<HealthReportOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleFormSubmit = async (data: HealthReportInput) => {
+    setIsLoading(true);
+    setReport(null);
+    try {
+      const result = await handleGenerateReport(data);
+      if (result.error) {
+        toast({
+          variant: 'destructive',
+          title: 'An error occurred',
+          description: result.error,
+        });
+      } else {
+        setReport(result.data);
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred',
+        description: 'Failed to generate health report. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+      <div className="flex items-center justify-between space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          Swasthya Sahayak
+        </h1>
+      </div>
+      <p className="text-muted-foreground">
+        Enter your health data below to generate a comprehensive, AI-powered
+        health report in Hindi.
+      </p>
+      
+      <HealthReportForm onSubmit={handleFormSubmit} isLoading={isLoading} />
+      
+      {(isLoading || report) && <Separator className="my-8" />}
+
+      {isLoading && (
+        <Card>
+          <CardContent className="p-6">
+            <div className="space-y-4">
+              <Skeleton className="h-8 w-1/2" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {report && <ReportDisplay report={report} />}
+    </div>
+  );
 }
