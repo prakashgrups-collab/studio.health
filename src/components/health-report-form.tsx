@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -70,7 +71,6 @@ function calculateAge(dob: Date) {
 }
 
 export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps) {
-  const [dateInput, setDateInput] = useState('');
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -131,25 +131,15 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                     <FormControl>
                        <Input
                         placeholder="MM/DD/YYYY"
-                        value={dateInput}
+                        value={field.value ? format(field.value, 'MM/dd/yyyy') : ''}
                         onChange={(e) => {
                           const value = e.target.value;
-                          setDateInput(value);
-                          if (!value) {
-                             field.onChange(undefined);
-                             return;
-                          }
                           const date = parse(value, 'MM/dd/yyyy', new Date());
                           if (isValid(date)) {
                             field.onChange(date);
+                          } else {
+                            field.onChange(undefined);
                           }
-                        }}
-                         onBlur={(e) => {
-                           const value = e.target.value;
-                           const date = parse(value, 'MM/dd/yyyy', new Date());
-                            if (!isValid(date)) {
-                               field.onChange(undefined);
-                            }
                         }}
                       />
                     </FormControl>
@@ -169,11 +159,6 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                           selected={field.value}
                           onSelect={(date) => {
                             field.onChange(date);
-                            if (date) {
-                              setDateInput(format(date, 'MM/dd/yyyy'));
-                            } else {
-                              setDateInput('');
-                            }
                           }}
                           disabled={(date) =>
                             date > new Date() || date < new Date('1900-01-01')
