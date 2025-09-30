@@ -152,6 +152,9 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                         disabled={(date) =>
                           date > new Date() || date < new Date('1900-01-01')
                         }
+                        captionLayout="dropdown-buttons"
+                        fromYear={1900}
+                        toYear={new Date().getFullYear()}
                         initialFocus
                       />
                     </PopoverContent>
@@ -192,7 +195,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Height (cm)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 175" {...field} />
+                    <Input type="number" placeholder="e.g., 175" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -205,7 +208,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Weight (kg)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 70" {...field} />
+                    <Input type="number" placeholder="e.g., 70" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -218,7 +221,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Body Fat %</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 22" {...field} />
+                    <Input type="number" placeholder="e.g., 22" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -231,7 +234,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>BMI</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 22.9" {...field} />
+                    <Input type="number" placeholder="e.g., 22.9" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -244,7 +247,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>BMR</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 1600" {...field} />
+                    <Input type="number" placeholder="e.g., 1600" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -257,7 +260,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Visceral Fat</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 8" {...field} />
+                    <Input type="number" placeholder="e.g., 8" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -270,7 +273,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Body Age</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 28" {...field} />
+                    <Input type="number" placeholder="e.g., 28" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -283,7 +286,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Skeletal Muscle %</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 35" {...field} />
+                    <Input type="number" placeholder="e.g., 35" {...field} value={field.value || ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
