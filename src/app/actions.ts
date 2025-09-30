@@ -16,6 +16,10 @@ const HealthReportInputSchema = z.object({
   musclePercentage: z.number().describe("User's muscle percentage"),
 });
 
+export async function isApiKeySet(): Promise<{ isSet: boolean }> {
+    return { isSet: !!process.env.GEMINI_API_KEY };
+}
+
 export async function handleGenerateReport(
   data: HealthReportInput
 ): Promise<{ data: HealthReportOutput | null; error: string | null }> {
@@ -23,6 +27,10 @@ export async function handleGenerateReport(
 
   if (!validatedData.success) {
     return { data: null, error: 'Invalid input data.' };
+  }
+  
+  if (!process.env.GEMINI_API_KEY) {
+    return { data: null, error: 'GEMINI_API_KEY is not set.' };
   }
   
   try {
