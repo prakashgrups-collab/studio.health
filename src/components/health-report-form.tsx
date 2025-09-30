@@ -77,14 +77,14 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
       name: '',
       dateOfBirth: undefined,
       gender: undefined,
-      height: undefined,
-      weight: undefined,
-      bodyFatPercentage: undefined,
-      bmi: undefined,
-      bmr: undefined,
-      visceralFat: undefined,
-      bodyAge: undefined,
-      skeletalMusclePercentage: undefined,
+      height: '' as any,
+      weight: '' as any,
+      bodyFatPercentage: '' as any,
+      bmi: '' as any,
+      bmr: '' as any,
+      visceralFat: '' as any,
+      bodyAge: '' as any,
+      skeletalMusclePercentage: '' as any,
     },
   });
 
@@ -135,12 +135,21 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                         onChange={(e) => {
                           const value = e.target.value;
                           setDateInput(value);
+                          if (!value) {
+                             field.onChange(undefined);
+                             return;
+                          }
                           const date = parse(value, 'MM/dd/yyyy', new Date());
                           if (isValid(date)) {
                             field.onChange(date);
-                          } else {
-                            field.onChange(undefined);
                           }
+                        }}
+                         onBlur={(e) => {
+                           const value = e.target.value;
+                           const date = parse(value, 'MM/dd/yyyy', new Date());
+                            if (!isValid(date)) {
+                               field.onChange(undefined);
+                            }
                         }}
                       />
                     </FormControl>
