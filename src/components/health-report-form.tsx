@@ -32,8 +32,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import type { HealthReportInput } from '@/ai/flows/generate-health-report';
+import { useState } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -69,6 +70,7 @@ function calculateAge(dob: Date) {
 }
 
 export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps) {
+  const [dateInput, setDateInput] = useState('');
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -127,16 +129,17 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                   <FormLabel>Date of Birth</FormLabel>
                   <div className="relative">
                     <FormControl>
-                      <Input
+                       <Input
                         placeholder="MM/DD/YYYY"
-                        value={field.value ? format(field.value, 'MM/dd/yyyy') : ''}
+                        value={dateInput}
                         onChange={(e) => {
-                          const date = parse(e.target.value, 'MM/dd/yyyy', new Date());
-                           if (!isNaN(date.getTime())) {
+                          const value = e.target.value;
+                          setDateInput(value);
+                          const date = parse(value, 'MM/dd/yyyy', new Date());
+                          if (isValid(date)) {
                             field.onChange(date);
                           } else {
-                            // Clear if invalid
-                             field.onChange(undefined);
+                            field.onChange(undefined);
                           }
                         }}
                       />
@@ -155,7 +158,14 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                         <Calendar
                           mode="single"
                           selected={field.value}
-                          onSelect={field.onChange}
+                          onSelect={(date) => {
+                            field.onChange(date);
+                            if (date) {
+                              setDateInput(format(date, 'MM/dd/yyyy'));
+                            } else {
+                              setDateInput('');
+                            }
+                          }}
                           disabled={(date) =>
                             date > new Date() || date < new Date('1900-01-01')
                           }
