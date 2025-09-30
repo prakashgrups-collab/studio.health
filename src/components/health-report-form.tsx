@@ -28,12 +28,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 import type { HealthReportInput } from '@/ai/flows/generate-health-report';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
-  age: z.coerce.number().int().positive('Age must be a positive number.'),
+  dateOfBirth: z.date({
+    required_error: 'A date of birth is required.',
+  }),
   gender: z.enum(['Male', 'Female', 'Other']),
   height: z.coerce.number().positive('Height must be a positive number.'),
   weight: z.coerce.number().positive('Weight must be a positive number.'),
@@ -45,17 +51,29 @@ const formSchema = z.object({
   skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 interface HealthReportFormProps {
   onSubmit: (data: HealthReportInput) => void;
   isLoading: boolean;
 }
 
+function calculateAge(dob: Date) {
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+    age--;
+  }
+  return age;
+}
+
 export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps) {
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      age: undefined,
+      dateOfBirth: undefined,
       gender: undefined,
       height: undefined,
       weight: undefined,
@@ -68,10 +86,19 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
     },
   });
 
+  const handleFormSubmit = (values: FormValues) => {
+    const age = calculateAge(values.dateOfBirth);
+    const submissionData: HealthReportInput = {
+      ...values,
+      age,
+    };
+    onSubmit(submissionData);
+  };
+
   return (
     <Card>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(handleFormSubmit)}>
           <CardHeader>
             <CardTitle>Health Data Input</CardTitle>
             <CardDescription>
@@ -94,13 +121,41 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
             />
             <FormField
               control={form.control}
-              name="age"
+              name="dateOfBirth"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Age</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 30" {...field} />
-                  </FormControl>
+                <FormItem className="flex flex-col">
+                  <FormLabel>Date of Birth</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={'outline'}
+                          className={cn(
+                            'w-full pl-3 text-left font-normal',
+                            !field.value && 'text-muted-foreground'
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, 'PPP')
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date('1900-01-01')
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
