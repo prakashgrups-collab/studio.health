@@ -33,8 +33,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format, parse } from 'date-fns';
+import { format, parse, isValid } from 'date-fns';
 import type { HealthReportInput } from '@/ai/flows/generate-health-report';
+import React from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -124,54 +125,81 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
             <FormField
               control={form.control}
               name="dateOfBirth"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Date of Birth</FormLabel>
-                  <div className="relative">
-                    <FormControl>
-                       <Input
-                        placeholder="DD-MM-YYYY"
-                        value={field.value ? format(field.value, 'dd-MM-yyyy') : ''}
-                        onChange={(e) => {
-                          const date = parse(e.target.value, 'dd-MM-yyyy', new Date());
-                           if (!isNaN(date.getTime())) {
-                            field.onChange(date);
-                          } else {
-                            field.onChange(undefined);
-                          }
-                        }}
-                      />
-                    </FormControl>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          className={cn(
-                            'absolute right-0 top-0 h-full px-3',
-                            !field.value && 'text-muted-foreground'
-                          )}
-                        >
-                          <CalendarIcon className="h-4 w-4 opacity-50" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) =>
-                            date > new Date() || date < new Date('1900-01-01')
-                          }
-                          captionLayout="dropdown-buttons"
-                          fromYear={1900}
-                          toYear={new Date().getFullYear()}
+              render={({ field }) => {
+                const [inputValue, setInputValue] = React.useState(
+                  field.value ? format(field.value, 'dd-MM-yyyy') : ''
+                );
+
+                React.useEffect(() => {
+                  if (field.value) {
+                    const formattedDate = format(field.value, 'dd-MM-yyyy');
+                    if (inputValue !== formattedDate) {
+                      setInputValue(formattedDate);
+                    }
+                  } else {
+                     setInputValue('');
+                  }
+                }, [field.value]);
+
+                const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                  const value = e.target.value;
+                  setInputValue(value);
+                  const parsedDate = parse(value, 'dd-MM-yyyy', new Date());
+                  if (isValid(parsedDate) && value.length === 10) {
+                    field.onChange(parsedDate);
+                  } else {
+                     field.onChange(undefined);
+                  }
+                };
+                 const handleCalendarSelect = (date: Date | undefined) => {
+                  field.onChange(date);
+                  if (date) {
+                    setInputValue(format(date, 'dd-MM-yyyy'));
+                  }
+                };
+
+                return (
+                  <FormItem>
+                    <FormLabel>Date of Birth</FormLabel>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          placeholder="DD-MM-YYYY"
+                          value={inputValue}
+                          onChange={handleInputChange}
                         />
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
+                      </FormControl>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            className={cn(
+                              'absolute right-0 top-0 h-full px-3',
+                              !field.value && 'text-muted-foreground'
+                            )}
+                          >
+                            <CalendarIcon className="h-4 w-4 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={handleCalendarSelect}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date('1900-01-01')
+                            }
+                            captionLayout="dropdown-buttons"
+                            fromYear={1900}
+                            toYear={new Date().getFullYear()}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                );
+              }}
             />
             <FormField
               control={form.control}
@@ -283,7 +311,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 <FormItem>
                   <FormLabel>Visceral Fat</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 8" {...field} />
+                    <Input type="number" step="0.1" placeholder="e.g., 8" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
