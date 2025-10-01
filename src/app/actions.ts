@@ -1,3 +1,4 @@
+
 'use server';
 
 import type { HealthReportInput, HealthReportOutput } from '@/ai/flows/generate-health-report';
@@ -115,10 +116,14 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
         return "आपकी रिपोर्ट के आधार पर, निम्नलिखित संभावित स्वास्थ्य जोखिमों पर ध्यान देने की आवश्यकता है:\n\n" + risks.join("\n\n");
     }
 
+    const reportDate = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
     const report = `
 <H>================================</H>
 <H>**व्यक्तिगत स्वास्थ्य रिपोर्ट**</H>
 <H>================================</H>
+
+<div style="text-align: right; margin-bottom: 1rem;">**तारीख:** ${reportDate}</div>
 
 **नाम:** ${data.name}
 **आयु:** ${data.age} वर्ष

@@ -82,11 +82,46 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
   };
   
   const renderReportContent = () => {
-    const parts = report.report.split(/<H>|<\/H>/g);
+    const parts = report.report.split(/(<H>|<\/H>|<div.*?>|<\/div>)/g);
+    let isDiv = false;
+    let divStyle: React.CSSProperties = {};
+
     return parts.map((part, index) => {
-      // Even indices are regular text, odd are headings
-      if (index % 2 !== 0) {
-        return <strong key={index} className="text-primary">{part}</strong>;
+      if (part.startsWith('<div')) {
+        isDiv = true;
+        const styleMatch = part.match(/style="([^"]*)"/);
+        const style: React.CSSProperties = {};
+        if (styleMatch) {
+            styleMatch[1].split(';').forEach(s => {
+                const [key, value] = s.split(':');
+                if (key && value) {
+                    (style as any)[key.trim().replace(/-([a-z])/g, g => g[1].toUpperCase())] = value.trim();
+                }
+            });
+        }
+        divStyle = style;
+        return null;
+      }
+      if (part === '</div>') {
+        isDiv = false;
+        divStyle = {};
+        return null;
+      }
+      if (isDiv) {
+        // This is a simplified parser, might need to be more robust
+        const content = part.replace(/<\/?b>/g, '').replace(/<\/?strong>/g, '');
+        return <div key={index} style={divStyle}><strong>{content}</strong></div>
+      }
+
+      if (part === '<H>') {
+        return null;
+      }
+      if (part === '</H>') {
+        return null;
+      }
+      // Check if the previous part was <H>
+      if (index > 0 && parts[index - 1] === '<H>') {
+         return <strong key={index} className="text-primary">{part}</strong>;
       }
       return <Fragment key={index}>{part}</Fragment>;
     });
