@@ -86,7 +86,7 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
     return parts.map((part, index) => {
       // Even indices are regular text, odd are headings
       if (index % 2 !== 0) {
-        return <strong key={index} className="text-blue-600 dark:text-blue-400">{part}</strong>;
+        return <strong key={index} className="text-primary">{part}</strong>;
       }
       return <Fragment key={index}>{part}</Fragment>;
     });
@@ -113,7 +113,7 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={reportContentRef} className="prose prose-blue dark:prose-invert max-w-none p-4 bg-muted/30 rounded-lg">
+        <div ref={reportContentRef} className="prose dark:prose-invert max-w-none p-4 bg-muted/30 rounded-lg">
             <pre className="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
                 {renderReportContent()}
             </pre>
