@@ -157,7 +157,6 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                         captionLayout="dropdown-buttons"
                         fromYear={1900}
                         toYear={new Date().getFullYear()}
-                        initialFocus
                       />
                     </PopoverContent>
                   </Popover>
