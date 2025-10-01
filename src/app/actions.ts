@@ -82,15 +82,28 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
         if (data.bmi >= 25) {
             risks.push("- **उच्च बीएमआई (High BMI):** आपका बीएमआई सामान्य से अधिक है, जो टाइप 2 मधुमेह, हृदय रोग और उच्च रक्तचाप जैसी स्थितियों के लिए एक जोखिम कारक है।");
         }
+        if (data.bmi < 18.5) {
+            risks.push("- **कम बीएमआई (Low BMI):** आपका बीएमआई सामान्य से कम है, जो कमजोर प्रतिरक्षा प्रणाली, ऑस्टियोपोरोसिस और पोषक तत्वों की कमी का संकेत हो सकता है।");
+        }
+
         if ( (data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33) ) {
             risks.push("- **उच्च शारीरिक वसा (High Body Fat):** अतिरिक्त शारीरिक वसा, विशेष रूप से पेट के आसपास, हृदय संबंधी समस्याओं और चयापचय संबंधी विकारों का खतरा बढ़ा सकता है।");
         }
+        if ( (data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21) ) {
+            risks.push("- **कम शारीरिक वसा (Low Body Fat):** बहुत कम शारीरिक वसा भी स्वास्थ्य के लिए हानिकारक हो सकता है, जिससे हार्मोनल असंतुलन, विटामिन की कमी और ऊर्जा की कमी हो सकती है।");
+        }
+        
         if (data.visceralFat >= 10) {
             risks.push("- **उच्च आंत का वसा (High Visceral Fat):** यह आपके अंगों के आसपास का वसा है और इसका उच्च स्तर हृदय रोग, स्ट्रोक और कुछ प्रकार के कैंसर के लिए एक गंभीर जोखिम है।");
         }
+
         if ( (data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24) ) {
             risks.push("- **कम कंकाल की मांसपेशी (Low Skeletal Muscle):** मांसपेशियों का कम प्रतिशत चयापचय को धीमा कर सकता है और उम्र के साथ ताकत और गतिशीलता में कमी ला सकता है।");
         }
+        if ( (data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30) ) {
+            risks.push("- **उच्च कंकाल की मांसपेशी (High Skeletal Muscle):** जबकि स्वस्थ मांसपेशियां महत्वपूर्ण हैं, अत्यधिक उच्च स्तर भी शरीर पर तनाव का संकेत दे सकता है, खासकर अगर यह उचित पोषण और आराम के साथ संतुलित न हो।");
+        }
+
         if (data.bodyAge > data.age) {
             risks.push(`- **शारीरिक आयु (Body Age):** आपकी शारीरिक आयु (${data.bodyAge}) आपकी वास्तविक आयु (${data.age}) से अधिक है, जो यह दर्शाता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।`);
         }
