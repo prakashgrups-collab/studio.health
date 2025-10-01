@@ -142,13 +142,25 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                 }, [field.value]);
 
                 const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-                  const value = e.target.value;
+                  let value = e.target.value.replace(/[^0-9]/g, '');
+                  if (inputValue.length > value.length && inputValue.slice(-1) === '-') {
+                      // Handle backspace over hyphen
+                      value = value.slice(0, value.length);
+                  }
+                  
+                  if (value.length > 2 && value.length <= 4) {
+                    value = `${value.slice(0, 2)}-${value.slice(2)}`;
+                  } else if (value.length > 4) {
+                    value = `${value.slice(0, 2)}-${value.slice(2, 4)}-${value.slice(4, 8)}`;
+                  }
+
                   setInputValue(value);
+
                   const parsedDate = parse(value, 'dd-MM-yyyy', new Date());
                   if (isValid(parsedDate) && value.length === 10) {
                     field.onChange(parsedDate);
-                  } else {
-                     field.onChange(undefined);
+                  } else if (!value) {
+                    field.onChange(undefined);
                   }
                 };
                  const handleCalendarSelect = (date: Date | undefined) => {
