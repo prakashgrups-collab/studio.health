@@ -48,7 +48,7 @@ const formSchema = z.object({
   subcutaneousFat: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
   bmi: z.coerce.number().positive('BMI must be a positive number.'),
   bmr: z.coerce.number().int().positive('BMR must be a positive number.'),
-  visceralFat: z.coerce.number().int().positive('Visceral Fat must be a positive number.'),
+  visceralFat: z.coerce.number().positive('Visceral Fat must be a positive number.'),
   bodyAge: z.coerce.number().int().positive('Body Age must be a positive number.'),
   skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
 });
