@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { doc, serverTimestamp, collection, getDocs, query, where, limit } from 'firebase/firestore';
-import { useFirebase } from '@/firebase';
+import { useFirebase, setDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -15,9 +15,6 @@ import {
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, CheckCircle, Info,IndianRupee } from 'lucide-react';
-import {
-  setDocumentNonBlocking,
-} from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SubscribePage() {
@@ -39,18 +36,22 @@ export default function SubscribePage() {
       if (user && firestore) {
         setIsCheckingStatus(true);
         const subscriptionsRef = collection(firestore, 'users', user.uid, 'subscriptions');
-        const q = query(subscriptionsRef, limit(1));
+        const q = query(subscriptionsRef, where("status", "==", "active"), limit(1));
         try {
           const querySnapshot = await getDocs(q);
 
           if (!querySnapshot.empty) {
-            const subData = querySnapshot.docs[0].data();
-            setSubscriptionStatus(subData.status);
-            if (subData.status === 'active') {
-              router.push('/dashboard');
-            }
+             setSubscriptionStatus('active');
+             router.push('/dashboard');
           } else {
-            setSubscriptionStatus('none');
+            // No active subscription, let's see if there is a pending one to show the pending message
+            const pendingQuery = query(subscriptionsRef, where("status", "==", "pending"), limit(1));
+            const pendingSnapshot = await getDocs(pendingQuery);
+            if (!pendingSnapshot.empty) {
+              setSubscriptionStatus('pending');
+            } else {
+              setSubscriptionStatus('none');
+            }
           }
         } catch (error) {
            console.error("Error checking subscription status: ", error);
@@ -78,41 +79,32 @@ export default function SubscribePage() {
 
     setIsLoading(true);
 
-    const upiId = 'shlokshukla@okaxis';
-    const payeeName = 'Shlok Shukla';
-    const amount = '200';
-    const transactionNote = 'Swasthya Sahayak Subscription';
+    const subscriptionRef = doc(collection(firestore, 'users', user.uid, 'subscriptions'));
+    const userProfileRef = doc(firestore, 'users', user.uid);
 
-    const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
-
-    const subscriptionRef = doc(
-      collection(firestore, 'users', user.uid, 'subscriptions')
-    );
+    const endDate = new Date();
+    endDate.setFullYear(endDate.getFullYear() + 1);
     
     const subscriptionData = {
       id: subscriptionRef.id,
       userProfileId: user.uid,
-      userEmail: user.email,
-      userName: user.displayName,
-      requestDate: serverTimestamp(),
-      status: 'pending', 
+      startDate: serverTimestamp(),
+      endDate,
+      status: 'active', 
     };
 
     setDocumentNonBlocking(subscriptionRef, subscriptionData, { merge: true });
+    updateDocumentNonBlocking(userProfileRef, { hasActiveSubscription: true });
     
-    // Open UPI payment app
-    window.location.href = upiUrl;
-
-    setIsLoading(false);
-    setSubscriptionStatus('pending');
-
     toast({
-      title: 'Request Sent & Payment Initiated',
-      description: 'Your subscription request is pending. Please complete the payment in your UPI app.',
-      action: (
-        <Info className="text-blue-500" />
-      ),
+      title: 'Subscription Activated!',
+      description: 'You now have full access to the app.',
     });
+    
+    // Redirect to dashboard after a short delay
+    setTimeout(() => {
+        router.push('/dashboard');
+    }, 1500);
   };
   
   if (isUserLoading || isCheckingStatus) {
@@ -134,6 +126,8 @@ export default function SubscribePage() {
       )
   }
 
+  // This case is for users who paid via UPI and are waiting for manual approval.
+  // With the new flow this state is less likely to be hit for new users.
   if (subscriptionStatus === 'pending') {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
@@ -141,29 +135,35 @@ export default function SubscribePage() {
           <CardHeader>
             <CardTitle>Subscription Request Pending</CardTitle>
             <CardDescription>
-              Thank you for your request. Your subscription is currently awaiting manual approval after payment confirmation.
+              Your subscription is awaiting approval. This should happen shortly.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <CheckCircle className="mx-auto h-16 w-16 text-green-500 mb-4" />
-            <p className="text-muted-foreground">You can close this page. We will notify you once your subscription is activated.</p>
+            <Info className="mx-auto h-16 w-16 text-blue-500 mb-4" />
+            <p className="text-muted-foreground">You can close this page. You will be redirected automatically when your subscription is activated.</p>
+             <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
+              Check Status
+            </Button>
           </CardContent>
-           <CardFooter className="flex flex-col gap-2">
-            <Button onClick={handleSubscribe} className="w-full" variant="secondary">
-                <IndianRupee className="mr-2 h-4 w-4" /> Re-attempt Payment
-            </Button>
-            <Button onClick={() => router.push('/')} className="w-full" variant="outline">
-              Go to Homepage
-            </Button>
-          </CardFooter>
         </Card>
       </div>
     );
   }
 
   if (subscriptionStatus === 'active') {
-     router.push('/dashboard');
-     return null;
+     // Already handled by router.push in useEffect, but as a fallback
+     return (
+        <div className="flex items-center justify-center min-h-screen p-4">
+            <Card className="w-full max-w-md text-center">
+                 <CardHeader>
+                    <CardTitle>Redirecting...</CardTitle>
+                 </CardHeader>
+                 <CardContent>
+                    <Loader2 className="mx-auto h-12 w-12 animate-spin" />
+                 </CardContent>
+            </Card>
+        </div>
+     );
   }
 
   return (
@@ -176,8 +176,8 @@ export default function SubscribePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
-            <p className="text-4xl font-bold">₹200</p>
-            <p className="text-muted-foreground">per month</p>
+            <p className="text-4xl font-bold">Free</p>
+            <p className="text-muted-foreground">For a limited time</p>
         </CardContent>
         <CardFooter>
           <Button onClick={handleSubscribe} className="w-full" disabled={isLoading}>
@@ -185,7 +185,7 @@ export default function SubscribePage() {
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <>
-                <IndianRupee className="mr-2 h-4 w-4" /> Pay with UPI & Subscribe
+                <CheckCircle className="mr-2 h-4 w-4" /> Activate Subscription
               </>
             )}
           </Button>

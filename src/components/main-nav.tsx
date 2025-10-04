@@ -7,11 +7,8 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { FilePlus, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { FilePlus, LayoutDashboard } from 'lucide-react';
 import { useFirebase } from '@/firebase';
-
-// This is the UID of the admin user account.
-const ADMIN_UID = "7IM30viO1Dc1FQJdmsQqtY3BNf03";
 
 export function MainNav() {
   const pathname = usePathname();
@@ -22,31 +19,21 @@ export function MainNav() {
       href: '/',
       label: 'Generate Report',
       icon: FilePlus,
-      adminOnly: false,
     },
     {
       href: '/dashboard',
       label: 'Dashboard',
       icon: LayoutDashboard,
-      adminOnly: false,
-    },
-    {
-      href: '/admin',
-      label: 'Admin',
-      icon: ShieldCheck,
-      adminOnly: true,
     },
   ];
 
-  const visibleMenuItems = menuItems.filter(item => {
-    if (!item.adminOnly) return true;
-    return user && user.uid === ADMIN_UID;
-  });
-
+  if (!user) {
+    return null;
+  }
 
   return (
     <SidebarMenu>
-      {visibleMenuItems.map((item) => (
+      {menuItems.map((item) => (
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
