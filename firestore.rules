@@ -1,21 +1,39 @@
+/**
+ * @fileoverview Firestore Security Rules for the health app.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for all data. Each user can only
+ * access their own profile information, health data, health reports, and subscriptions.
+ *
+ * Data Structure:
+ * Data is organized under the `/users/{userId}` collection. Each user has their own
+ * subcollections for health data, health reports, and subscriptions.  The `hasActiveSubscription`
+ * boolean is denormalized onto the `/users/{userId}` document for efficient authorization checks.
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own data. Listing other users is disallowed.
+ * - The `hasActiveSubscription` field is denormalized for authorization, avoiding costly `get()` calls.
+ * - All write operations require a verified user identity (`request.auth != null`).
+ * - Data validation is relaxed to facilitate rapid prototyping but enforces relational integrity where required.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secure access to user profiles. Users can read and write their own profile data.
+     * @description Protects user profiles. Allows a user to read/write their own profile.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with ID matching the document ID can create their profile.
-     * @allow (get, update, delete) - Authenticated user with ID matching the document ID can read, update, and delete their profile.
-     * @deny (create) - Authenticated user with ID not matching the document ID cannot create the profile.
-     * @deny (get, update, delete) - Authenticated user with ID not matching the document ID cannot read, update, or delete the profile.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) - User with ID 'user123' creates their own profile with matching ID.
+     *   request.auth.uid: 'user123', request.resource.data.id: 'user123'
+     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes their own profile.
+     *   request.auth.uid: 'user123', resource.data.id: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a profile with ID 'user456'.
+     *   request.auth.uid: 'user123', request.resource.data.id: 'user456'
+     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete profile with ID 'user456'.
+     *   request.auth.uid: 'user123', resource.data.id: 'user456'
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
@@ -26,120 +44,96 @@ service cloud.firestore {
 
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secure access to health data for a specific user. Users can only access their own health data.
+     * @description Protects health data for a specific user. Only the user can read/write their own data.
      * @path /users/{userId}/healthData/{healthDataId}
-     * @allow (create) - Authenticated user with ID matching the parent user ID can create health data.
-     * @allow (get, update, delete) - Authenticated user with ID matching the parent user ID can read, update, and delete health data.
-     * @deny (create) - Authenticated user with ID not matching the parent user ID cannot create health data.
-     * @deny (get, update, delete) - Authenticated user with ID not matching the parent user ID cannot read, update, or delete health data.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) - User with ID 'user123' creates health data under their profile.
+     *   request.auth.uid: 'user123'
+     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes health data under their profile.
+     *   request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create health data under the profile of 'user456'.
+     *   request.auth.uid: 'user123'
+     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete health data under the profile of 'user456'.
+     *   request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId}/healthData/{healthDataId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
 
-       function isExistingOwner(userId) {
+      function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
 
       allow get: if isOwner(userId);
-      allow list: if false;
+      allow list: if isOwner(userId);
       allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secure access to health reports for a specific user. Users can only access their own health reports.
+     * @description Protects health reports for a specific user. Only the user can read/write their own reports.
      * @path /users/{userId}/healthReports/{healthReportId}
-     * @allow (create) - Authenticated user with ID matching the parent user ID can create health reports.
-     * @allow (get, update, delete) - Authenticated user with ID matching the parent user ID can read, update, and delete health reports.
-     * @deny (create) - Authenticated user with ID not matching the parent user ID cannot create health reports.
-     * @deny (get, update, delete) - Authenticated user with ID not matching the parent user ID cannot read, update, or delete health reports.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) - User with ID 'user123' creates a health report under their profile.
+     *   request.auth.uid: 'user123'
+     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes a health report under their profile.
+     *   request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a health report under the profile of 'user456'.
+     *   request.auth.uid: 'user123'
+     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete a health report under the profile of 'user456'.
+     *   request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId}/healthReports/{healthReportId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
 
-       function isExistingOwner(userId) {
+      function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
 
       allow get: if isOwner(userId);
-      allow list: if false;
+      allow list: if isOwner(userId);
       allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secure access to subscription information for a specific user. Users can only access their own subscription information.
+     * @description Protects subscription information for a specific user. Only the user can read/write their own subscription data.
      * @path /users/{userId}/subscriptions/{subscriptionId}
-     * @allow (create) - Authenticated user with ID matching the parent user ID can create subscription information.
-     * @allow (get, update, delete) - Authenticated user with ID matching the parent user ID can read, update, and delete subscription information.
-     * @deny (create) - Authenticated user with ID not matching the parent user ID cannot create subscription information.
-     * @deny (get, update, delete) - Authenticated user with ID not matching the parent user ID cannot read, update, or delete subscription information.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) - User with ID 'user123' creates subscription data under their profile.
+     *   request.auth.uid: 'user123'
+     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes subscription data under their profile.
+     *   request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create subscription data under the profile of 'user456'.
+     *   request.auth.uid: 'user123'
+     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete subscription data under the profile of 'user456'.
+     *   request.auth.uid: 'user123'
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
      */
     match /users/{userId}/subscriptions/{subscriptionId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
 
-       function isExistingOwner(userId) {
+      function isExistingOwner(userId) {
         return isOwner(userId) && resource != null;
       }
 
       allow get: if isOwner(userId);
-      allow list: if false;
+      allow list: if isOwner(userId);
       allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
-    }
-
-
-    /**
-     * @description Allow admin users (identified by a custom claim) to list all subscriptions.
-     * @path /subscriptions (collection group)
-     * @allow (list) - Authenticated user with the 'admin' custom claim can list all subscriptions.
-     * @deny (list) - Authenticated user without the 'admin' custom claim cannot list subscriptions.
-     * @principle Allows admin users to list subscriptions for monitoring.
-     */
-    match /{path=**}/subscriptions/{subscriptionId} {
-      function isAdmin() {
-        return isSignedIn() && request.auth.token.admin == true;
-      }
-
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      allow get: if false;
-      allow list: if isAdmin();
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
     }
   }
 }

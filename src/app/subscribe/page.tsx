@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CheckCircle, Info, IndianRupee } from 'lucide-react';
+import { Loader2, Info, IndianRupee } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SubscribePage() {
@@ -95,7 +95,7 @@ export default function SubscribePage() {
       amount
     };
 
-    setDocumentNonBlocking(subscriptionRef, subscriptionData);
+    setDocumentNonBlocking(subscriptionRef, subscriptionData, {});
     
     const upiUrl = `upi://pay?pa=${upiId}&pn=Swasthya%20Sahayak&am=${amount}&cu=INR&tn=Subscription%20for%20${user.email}`;
     window.location.href = upiUrl;

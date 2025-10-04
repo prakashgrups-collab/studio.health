@@ -14,6 +14,9 @@ import {
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from './ui/skeleton';
+import { Shield } from 'lucide-react';
+
+const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
 
 export function UserNav() {
   const { user, isUserLoading, auth } = useFirebase();
@@ -42,6 +45,8 @@ export function UserNav() {
     );
   }
 
+  const isAdmin = user.uid === ADMIN_UID;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -65,6 +70,12 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem>Profile</DropdownMenuItem>
           <DropdownMenuItem>Settings</DropdownMenuItem>
+           {isAdmin && (
+            <DropdownMenuItem onClick={() => router.push('/admin')}>
+                <Shield className="mr-2 h-4 w-4" />
+                Admin
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
