@@ -16,6 +16,8 @@ import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from './ui/skeleton';
 
+const FAKE_EMAIL_DOMAIN = '@swasthyasahayak.app';
+
 export function UserNav() {
   const { user, isUserLoading, auth } = useFirebase();
   const router = useRouter();
@@ -51,6 +53,9 @@ export function UserNav() {
     }
     return name[0];
   };
+  
+  // Display phone number from the "fake" email
+  const displayIdentifier = user.email ? user.email.replace(FAKE_EMAIL_DOMAIN, '') : 'No Identifier';
 
 
   return (
@@ -68,7 +73,7 @@ export function UserNav() {
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">{user.displayName || 'User'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
+              {displayIdentifier}
             </p>
           </div>
         </DropdownMenuLabel>

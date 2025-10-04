@@ -22,6 +22,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Activity, KeyRound, UserPlus } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
+// A "fake" domain to append to phone numbers to use them with email/password auth
+const FAKE_EMAIL_DOMAIN = '@swasthyasahayak.app';
+
 export default function LoginPage() {
   const { auth, user, isUserLoading } = useFirebase();
   const router = useRouter();
@@ -29,7 +32,7 @@ export default function LoginPage() {
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -48,7 +51,17 @@ export default function LoginPage() {
       });
       return;
     }
+    if (!phoneNumber) {
+        toast({
+            variant: 'destructive',
+            title: 'Validation Error',
+            description: 'Please enter your phone number.',
+        });
+        return;
+    }
     setIsLoading(true);
+
+    const email = `${phoneNumber}${FAKE_EMAIL_DOMAIN}`;
 
     try {
       if (isSignUp) {
@@ -71,10 +84,16 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       console.error(error);
+      let errorMessage = error.message || 'An unexpected error occurred.';
+      if (error.code === 'auth/invalid-email') {
+          errorMessage = 'The phone number is not valid.';
+      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+          errorMessage = 'Invalid phone number or password.';
+      }
       toast({
         variant: 'destructive',
         title: isSignUp ? 'Sign Up Failed' : 'Login Failed',
-        description: error.message || 'An unexpected error occurred.',
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
@@ -119,13 +138,13 @@ export default function LoginPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="phone">Phone Number</Label>
               <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="phone"
+                type="tel"
+                placeholder="+911234567890"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
                 disabled={isLoading}
               />
             </div>
