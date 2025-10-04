@@ -86,15 +86,11 @@ export default function SubscribePage() {
     const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
 
     const subscriptionRef = doc(
-      firestore,
-      'users',
-      user.uid,
-      'subscriptions',
-      'monthly'
+      collection(firestore, 'users', user.uid, 'subscriptions')
     );
     
     const subscriptionData = {
-      id: 'monthly',
+      id: subscriptionRef.id,
       userProfileId: user.uid,
       userEmail: user.email,
       userName: user.displayName,
