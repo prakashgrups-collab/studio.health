@@ -147,7 +147,7 @@ export default function LoginPage() {
               <CardHeader>
                 <CardTitle>Sign Up</CardTitle>
                 <CardDescription>
-                  Create an account to get started for free.
+                  Create an account to get started.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
