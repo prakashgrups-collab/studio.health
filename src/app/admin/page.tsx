@@ -64,8 +64,8 @@ export default function AdminPage() {
                 if (userId) {
                     pending.push({
                         id: userId,
-                        email: data.userEmail,
-                        name: data.userName,
+                        email: data.userEmail || 'No Email',
+                        name: data.userName || 'No Name',
                         requestDate: data.requestDate?.toDate().toLocaleDateString() || 'N/A',
                         subscriptionId: docSnapshot.id,
                     });
