@@ -84,11 +84,26 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       console.error(error);
-      let errorMessage = error.message || 'An unexpected error occurred.';
-      if (error.code === 'auth/invalid-email') {
-          errorMessage = 'The phone number is not valid.';
-      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-          errorMessage = 'Invalid phone number or password.';
+      let errorMessage = 'An unexpected error occurred. Please try again.';
+      if (error.code) {
+        switch (error.code) {
+          case 'auth/invalid-email':
+            errorMessage = 'The phone number format is not valid.';
+            break;
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+            errorMessage = 'Invalid phone number or password. Please check your credentials and try again.';
+            break;
+          case 'auth/email-already-in-use':
+            errorMessage = 'An account with this phone number already exists. Please sign in or use a different number.';
+            break;
+           case 'auth/weak-password':
+            errorMessage = 'The password is too weak. It must be at least 6 characters long.';
+            break;
+          default:
+            errorMessage = error.message;
+        }
       }
       toast({
         variant: 'destructive',
