@@ -17,6 +17,7 @@ import { Loader2 } from 'lucide-react';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { FirestorePermissionError, errorEmitter } from '@/firebase';
 
 // This is the UID of the admin user account.
 const ADMIN_UID = "7IM30viO1Dc1FQJdmsQqtY3BNf03";
@@ -38,7 +39,11 @@ export default function AdminPage() {
 
     useEffect(() => {
         if (!isUserLoading) {
-            if (!user || user.uid !== ADMIN_UID) {
+            if (!user) {
+                router.push('/login');
+                return;
+            }
+            if (user.uid !== ADMIN_UID) {
                 toast({ variant: 'destructive', title: 'Unauthorized', description: 'You do not have access to this page.' });
                 router.push('/');
             } else {
@@ -50,16 +55,16 @@ export default function AdminPage() {
     const fetchPendingSubscriptions = async () => {
         if (!firestore) return;
         setIsLoading(true);
-        try {
-            const subscriptionsQuery = query(
-                collectionGroup(firestore, 'subscriptions'),
-                where('status', '==', 'pending')
-            );
-            const querySnapshot = await getDocs(subscriptionsQuery);
+        
+        const subscriptionsQuery = query(
+            collectionGroup(firestore, 'subscriptions'),
+            where('status', '==', 'pending')
+        );
+
+        getDocs(subscriptionsQuery).then(querySnapshot => {
             const pending: PendingSubscription[] = [];
             for (const docSnapshot of querySnapshot.docs) {
                 const data = docSnapshot.data();
-                 // The subscription doc is nested, so the user ID is in the path.
                 const userId = docSnapshot.ref.parent.parent?.id;
                 if (userId) {
                     pending.push({
@@ -72,12 +77,15 @@ export default function AdminPage() {
                 }
             }
             setPendingSubscriptions(pending);
-        } catch (error) {
-            console.error("Error fetching pending subscriptions:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch pending subscriptions.' });
-        } finally {
             setIsLoading(false);
-        }
+        }).catch(serverError => {
+            const contextualError = new FirestorePermissionError({
+                operation: 'list',
+                path: 'subscriptions (collection group)',
+            });
+            errorEmitter.emit('permission-error', contextualError);
+            setIsLoading(false);
+        });
     };
     
     const handleApprove = (userId: string, subscriptionId: string) => {
