@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useFirebase } from '@/firebase';
@@ -23,6 +24,10 @@ export default function SubscribePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isActivating, setIsActivating] = useState(false);
+  const upiId = 'shlokshukla1001@okaxis';
+  const upiUrl = `upi://pay?pa=${upiId}&pn=Swasthya%20Sahayak&am=200&cu=INR&tn=Swasthya%20Sahayak%20Subscription`;
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+
 
   useEffect(() => {
     // If the user is logged in and already has an active subscription, redirect them.
@@ -90,21 +95,38 @@ export default function SubscribePage() {
           <CreditCard className="mx-auto h-12 w-12 text-primary" />
           <CardTitle className="mt-4 text-2xl font-bold">Activate Your Subscription</CardTitle>
           <CardDescription>
-            Get full access to Swasthya Sahayak for just ₹200 per month.
+            Scan the QR code or use the UPI ID to pay.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="text-center p-4 bg-muted/50 rounded-lg">
-            <p className="text-sm text-muted-foreground">Monthly Plan</p>
-            <p className="text-4xl font-bold">₹200<span className="text-lg font-normal text-muted-foreground">/month</span></p>
-          </div>
+        <CardContent className="flex flex-col items-center gap-4">
+           <div className="p-4 bg-muted/50 rounded-lg w-full">
+                <div className="flex justify-center">
+                   <Image 
+                     src={qrCodeUrl}
+                     alt="UPI QR Code" 
+                     width={200}
+                     height={200}
+                     className="rounded-md"
+                     data-ai-hint="qr code"
+                    />
+                </div>
+                <div className="text-center mt-4">
+                    <p className="text-sm text-muted-foreground">Or pay to UPI ID:</p>
+                    <p className="font-mono text-lg font-semibold">{upiId}</p>
+                </div>
+            </div>
+            <div className="text-center w-full">
+                <p className="text-sm text-muted-foreground">Monthly Plan</p>
+                <p className="text-4xl font-bold">₹200<span className="text-lg font-normal text-muted-foreground">/month</span></p>
+            </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex-col gap-4">
+          <p className="text-xs text-muted-foreground text-center">After payment, click the button below to activate your subscription.</p>
           <Button onClick={handleActivateSubscription} className="w-full" disabled={isActivating}>
             {isActivating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-              'Pay ₹200 and Activate'
+              'Activate Subscription'
             )}
           </Button>
         </CardFooter>
