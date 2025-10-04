@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -73,14 +74,14 @@ export default function LoginPage() {
         id: user.uid,
         name: signupName,
         email: signupEmail,
-        hasActiveSubscription: false,
+        hasActiveSubscription: true,
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
 
-      router.push('/subscribe');
-    } catch (error: any) {
+      router.push('/');
+    } catch (error: any) => {
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
@@ -145,7 +146,7 @@ export default function LoginPage() {
               <CardHeader>
                 <CardTitle>Sign Up</CardTitle>
                 <CardDescription>
-                  Create an account to get started.
+                  Create an account to get started for free.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

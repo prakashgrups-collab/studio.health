@@ -3,7 +3,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { doc } from 'firebase/firestore';
 import type { HealthReportInput, HealthReportOutput } from '@/ai/flows/generate-health-report';
 import { HealthReportForm } from '@/components/health-report-form';
 import { ReportDisplay } from '@/components/report-display';
@@ -12,39 +11,21 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
-import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirebase } from '@/firebase';
 
 export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [patientName, setPatientName] = useState('');
   const { toast } = useToast();
-  const { isUserLoading, user, firestore } = useFirebase();
+  const { isUserLoading, user } = useFirebase();
   const router = useRouter();
-  const [isSubscriptionLoading, setSubscriptionLoading] = useState(true);
-
-  const userProfileRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user]);
-
-  const { data: userProfile, isLoading: isUserProfileLoading } = useDoc(userProfileRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [isUserLoading, user, router]);
-
-  useEffect(() => {
-    if (!isUserProfileLoading) {
-      setSubscriptionLoading(false);
-      if (userProfile && !userProfile.hasActiveSubscription) {
-        router.push('/subscribe');
-      }
-    }
-  }, [isUserProfileLoading, userProfile, router]);
-
 
   const handleFormSubmit = async (data: HealthReportInput) => {
     setIsLoading(true);
@@ -72,7 +53,7 @@ export default function Home() {
     }
   };
   
-  if (isUserLoading || isSubscriptionLoading || isUserProfileLoading || !userProfile?.hasActiveSubscription) {
+  if (isUserLoading || !user) {
     return (
       <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
         <div className="flex items-center justify-between space-y-2">
