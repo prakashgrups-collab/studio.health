@@ -128,7 +128,7 @@
     }
   },
   "auth": {
-    "providers": ["password", "anonymous"]
+    "providers": ["phone"]
   },
   "firestore": {
     "/users/{userId}": {

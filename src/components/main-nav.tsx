@@ -9,9 +9,21 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import { FilePlus, LayoutDashboard } from 'lucide-react';
+import { useFirebase } from '@/firebase';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
 
 export function MainNav() {
   const pathname = usePathname();
+  const { user, isUserLoading } = useFirebase();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const menuItems = [
     {
@@ -25,6 +37,10 @@ export function MainNav() {
       icon: LayoutDashboard,
     },
   ];
+
+  if (isUserLoading) {
+    return null;
+  }
 
   return (
     <SidebarMenu>
