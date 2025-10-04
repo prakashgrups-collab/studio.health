@@ -28,7 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, AlertTriangle, ShieldCheck, Ban } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
-const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
+const ADMIN_UID = '---SET_ADMIN_UID_HERE---';
 
 interface SubscriptionRequest {
   id: string;
@@ -48,8 +48,6 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const subscriptionsQuery = useMemoFirebase(() => {
-    // Only construct the query if firestore is available and the user is the admin.
-    // Otherwise, return null to prevent an invalid query from running.
     if (!firestore || !user || user.uid !== ADMIN_UID) {
       return null;
     }
@@ -121,8 +119,6 @@ export default function AdminPage() {
     }
   };
   
-  // Display a loading spinner while user auth state is being determined
-  // or if the user is not the admin. This prevents showing an empty/broken page.
   if (isUserLoading || !user || user.uid !== ADMIN_UID) {
     return (
       <div className="flex h-full w-full items-center justify-center p-8">

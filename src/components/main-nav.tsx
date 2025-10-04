@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -10,7 +11,7 @@ import {
 import { FilePlus, LayoutDashboard, Shield } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 
-const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
+const ADMIN_UID = '---SET_ADMIN_UID_HERE---';
 
 export function MainNav() {
   const pathname = usePathname();

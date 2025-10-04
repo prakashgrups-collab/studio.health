@@ -1,139 +1,170 @@
-/**
- * @fileoverview Firestore Security Rules for the health app.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for all data. Each user can only
- * access their own profile information, health data, health reports, and subscriptions.
- *
- * Data Structure:
- * Data is organized under the `/users/{userId}` collection. Each user has their own
- * subcollections for health data, health reports, and subscriptions.  The `hasActiveSubscription`
- * boolean is denormalized onto the `/users/{userId}` document for efficient authorization checks.
- *
- * Key Security Decisions:
- * - Users can only read and write their own data. Listing other users is disallowed.
- * - The `hasActiveSubscription` field is denormalized for authorization, avoiding costly `get()` calls.
- * - All write operations require a verified user identity (`request.auth != null`).
- * - Data validation is relaxed to facilitate rapid prototyping but enforces relational integrity where required.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects user profiles. Allows a user to read/write their own profile.
+     * @description Protects user profile data, ensuring only the owner can read and write.
      * @path /users/{userId}
-     * @allow (create) - User with ID 'user123' creates their own profile with matching ID.
-     *   request.auth.uid: 'user123', request.resource.data.id: 'user123'
-     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes their own profile.
-     *   request.auth.uid: 'user123', resource.data.id: 'user123'
-     * @deny (create) - User with ID 'user123' tries to create a profile with ID 'user456'.
-     *   request.auth.uid: 'user123', request.resource.data.id: 'user456'
-     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete profile with ID 'user456'.
-     *   request.auth.uid: 'user123', resource.data.id: 'user456'
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) - Authenticated user creates their own profile.
+     *                  - request.auth.uid: "user123", request.resource.data.id: "user123"
+     * @allow (get) - Authenticated user reads their own profile.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (update) - Authenticated user updates their own profile.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (delete) - Authenticated user deletes their own profile.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @deny - Authenticated user tries to create profile for another user.
+     *                  - request.auth.uid: "user123", request.resource.data.id: "user456"
+     * @deny - Authenticated user tries to read another user's profile.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSelfCreation(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Protects health data for a specific user. Only the user can read/write their own data.
+     * @description Protects health data, ensuring only the owner can read and write.
      * @path /users/{userId}/healthData/{healthDataId}
-     * @allow (create) - User with ID 'user123' creates health data under their profile.
-     *   request.auth.uid: 'user123'
-     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes health data under their profile.
-     *   request.auth.uid: 'user123'
-     * @deny (create) - User with ID 'user123' tries to create health data under the profile of 'user456'.
-     *   request.auth.uid: 'user123'
-     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete health data under the profile of 'user456'.
-     *   request.auth.uid: 'user123'
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) - Authenticated user with active subscription creates health data for themselves.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: true
+     * @allow (get) - Authenticated user reads their own health data.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (list) - Authenticated user lists their own health data entries.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (update) - Authenticated user with active subscription updates their own health data.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: true
+     * @allow (delete) - Authenticated user with active subscription deletes their own health data.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: true
+     * @deny - Authenticated user without subscription tries to create health data for themselves.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: false
+     * @deny - Authenticated user tries to create health data for another user.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @deny - Authenticated user tries to read another user's health data.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @principle Enforces document ownership and active subscription for writes.
      */
     match /users/{userId}/healthData/{healthDataId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && hasActiveSubscription(userId);
+      allow update: if isOwner(userId) && hasActiveSubscription(userId);
+      allow delete: if isOwner(userId) && hasActiveSubscription(userId);
     }
 
     /**
-     * @description Protects health reports for a specific user. Only the user can read/write their own reports.
+     * @description Protects health reports, ensuring only the owner can read and write.
      * @path /users/{userId}/healthReports/{healthReportId}
-     * @allow (create) - User with ID 'user123' creates a health report under their profile.
-     *   request.auth.uid: 'user123'
-     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes a health report under their profile.
-     *   request.auth.uid: 'user123'
-     * @deny (create) - User with ID 'user123' tries to create a health report under the profile of 'user456'.
-     *   request.auth.uid: 'user123'
-     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete a health report under the profile of 'user456'.
-     *   request.auth.uid: 'user123'
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) - Authenticated user with active subscription creates health report for themselves.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: true
+     * @allow (get) - Authenticated user reads their own health report.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (list) - Authenticated user lists their own health reports.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (update) - Authenticated user with active subscription updates their own health report.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: true
+     * @allow (delete) - Authenticated user with active subscription deletes their own health report.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: true
+     * @deny - Authenticated user without subscription tries to create health report for themselves.
+     *                  - request.auth.uid: "user123", userId: "user123", userProfile.data.hasActiveSubscription: false
+     * @deny - Authenticated user tries to create health report for another user.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @deny - Authenticated user tries to read another user's health report.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @principle Enforces document ownership and active subscription for writes.
      */
     match /users/{userId}/healthReports/{healthReportId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && hasActiveSubscription(userId);
+      allow update: if isOwner(userId) && hasActiveSubscription(userId);
+      allow delete: if isOwner(userId) && hasActiveSubscription(userId);
     }
 
     /**
-     * @description Protects subscription information for a specific user. Only the user can read/write their own subscription data.
+     * @description Protects subscription data, ensuring only the owner can read and write.
      * @path /users/{userId}/subscriptions/{subscriptionId}
-     * @allow (create) - User with ID 'user123' creates subscription data under their profile.
-     *   request.auth.uid: 'user123'
-     * @allow (get, update, delete) - User with ID 'user123' reads/updates/deletes subscription data under their profile.
-     *   request.auth.uid: 'user123'
-     * @deny (create) - User with ID 'user123' tries to create subscription data under the profile of 'user456'.
-     *   request.auth.uid: 'user123'
-     * @deny (get, update, delete) - User with ID 'user123' tries to read/update/delete subscription data under the profile of 'user456'.
-     *   request.auth.uid: 'user123'
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create) - Authenticated user creates subscription for themselves.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (get) - Authenticated user reads their own subscription.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (list) - Authenticated user lists their own subscriptions.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (update) - Authenticated user updates their own subscription.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @allow (delete) - Authenticated user deletes their own subscription.
+     *                  - request.auth.uid: "user123", userId: "user123"
+     * @deny - Authenticated user tries to create subscription for another user.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @deny - Authenticated user tries to read another user's subscription.
+     *                  - request.auth.uid: "user123", userId: "user456"
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/subscriptions/{subscriptionId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    // --- Helper Functions ---
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of the resource.
+     * @param {string} userId The user ID in the path.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is creating their own user document.
+     * @param {string} userId The user ID in the path.
+     * @return {boolean} True if the user is creating their own document, false otherwise.
+     */
+    function isSelfCreation(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the resource and the resource exists.
+     * @param {string} userId The user ID in the path.
+     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    /**
+     * @description Checks if the user has an active subscription by looking at the denormalized field on the user profile.
+     * @param {string} userId The user ID in the path.
+     * @return {boolean} True if the user has an active subscription, false otherwise.
+     */
+    function hasActiveSubscription(userId) {
+        return get(/databases/$(database)/documents/users/$(userId)).data.hasActiveSubscription == true;
+    }
+
+    /**
+     * @description Checks if the user profile ID is immutable.  This prevents users from changing ownership of their profile.
+     * @param {string} userId The user ID in the path.
+     * @return {boolean} True if the user profile ID is immutable, false otherwise.
+     */
+    function isUserProfileIdImmutable(userId) {
+        return request.resource.data.id == resource.data.id;
     }
   }
 }

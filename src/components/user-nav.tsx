@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -16,7 +17,7 @@ import { useRouter } from 'next/navigation';
 import { Skeleton } from './ui/skeleton';
 import { Shield } from 'lucide-react';
 
-const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
+const ADMIN_UID = '---SET_ADMIN_UID_HERE---';
 
 export function UserNav() {
   const { user, isUserLoading, auth } = useFirebase();
