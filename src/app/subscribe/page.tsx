@@ -78,9 +78,8 @@ export default function SubscribePage() {
 
     setIsLoading(true);
 
-    // IMPORTANT: Replace with your actual UPI ID and Name
-    const upiId = 'YOUR_UPI_ID@your_upi_provider';
-    const payeeName = 'Your Name';
+    const upiId = 'shlokshukla@okaxis';
+    const payeeName = 'Shlok Shukla';
     const amount = '200';
     const transactionNote = 'Swasthya Sahayak Subscription';
 
