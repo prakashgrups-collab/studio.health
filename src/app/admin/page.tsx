@@ -57,17 +57,17 @@ export default function AdminPage() {
             );
             const querySnapshot = await getDocs(subscriptionsQuery);
             const pending: PendingSubscription[] = [];
-            for (const doc of querySnapshot.docs) {
-                const data = doc.data();
+            for (const docSnapshot of querySnapshot.docs) {
+                const data = docSnapshot.data();
                  // The subscription doc is nested, so the user ID is in the path.
-                const userId = doc.ref.parent.parent?.id;
+                const userId = docSnapshot.ref.parent.parent?.id;
                 if (userId) {
                     pending.push({
                         id: userId,
                         email: data.userEmail,
                         name: data.userName,
                         requestDate: data.requestDate?.toDate().toLocaleDateString() || 'N/A',
-                        subscriptionId: doc.id,
+                        subscriptionId: docSnapshot.id,
                     });
                 }
             }
@@ -97,7 +97,8 @@ export default function AdminPage() {
          });
 
         toast({ title: 'Success', description: 'Subscription approved.' });
-        fetchPendingSubscriptions(); // Refresh list
+        // Refresh list after approval
+        setPendingSubscriptions(prev => prev.filter(sub => sub.id !== userId));
     };
 
     if (isLoading || isUserLoading) {
