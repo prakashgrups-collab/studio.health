@@ -74,13 +74,13 @@ export default function LoginPage() {
         id: user.uid,
         name: signupName,
         email: signupEmail,
-        hasActiveSubscription: true,
+        hasActiveSubscription: false,
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
 
-      router.push('/');
+      router.push('/subscribe');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -146,7 +146,7 @@ export default function LoginPage() {
               <CardHeader>
                 <CardTitle>Sign Up</CardTitle>
                 <CardDescription>
-                  Create an account to get started for free.
+                  Create an account to get started.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

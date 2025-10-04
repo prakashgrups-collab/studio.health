@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { collectionGroup, query, where, doc, writeBatch } from 'firebase/firestore';
 import { useFirebase } from '@/firebase';
@@ -28,7 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, AlertTriangle, ShieldCheck, Ban } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
-const ADMIN_UID = '---SET_ADMIN_UID_HERE---';
+const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
 
 interface SubscriptionRequest {
   id: string;
@@ -47,6 +47,8 @@ export default function AdminPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  // This query will only be created when firestore is available and the user is the admin.
+  // Otherwise, it remains null, preventing unauthorized queries.
   const subscriptionsQuery = useMemoFirebase(() => {
     if (!firestore || !user || user.uid !== ADMIN_UID) {
       return null;
@@ -78,6 +80,7 @@ export default function AdminPage() {
     try {
       const batch = writeBatch(firestore);
 
+      // Path to the specific subscription document within a user's subcollection
       const subscriptionRef = doc(
         firestore,
         'users',
@@ -88,6 +91,7 @@ export default function AdminPage() {
 
       if (action === 'approve') {
         const userProfileRef = doc(firestore, 'users', subscription.userProfileId);
+        
         batch.update(subscriptionRef, {
           status: 'active',
           approvedAt: new Date(),
@@ -100,7 +104,8 @@ export default function AdminPage() {
           title: 'Subscription Approved',
           description: `${subscription.userName}'s subscription has been activated.`,
         });
-      } else {
+      } else { // 'deny'
+        // Simply delete the pending subscription document
         batch.delete(subscriptionRef);
         await batch.commit();
         toast({

@@ -14,7 +14,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Skeleton } from './ui/skeleton';
+
+const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
 
 export function UserNav() {
   const { user, isUserLoading, auth } = useFirebase();
@@ -43,6 +46,8 @@ export function UserNav() {
     );
   }
 
+  const isAdmin = user.uid === ADMIN_UID;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -66,6 +71,13 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem>Profile</DropdownMenuItem>
           <DropdownMenuItem>Settings</DropdownMenuItem>
+           {isAdmin && (
+            <Link href="/admin">
+              <DropdownMenuItem>
+                Admin
+              </DropdownMenuItem>
+            </Link>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
