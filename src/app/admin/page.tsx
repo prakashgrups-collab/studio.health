@@ -36,18 +36,7 @@ export default function AdminPage() {
     const [pendingSubscriptions, setPendingSubscriptions] = useState<PendingSubscription[]>([]);
     const [isAdmin, setIsAdmin] = useState(false);
 
-    // Only run this if we are the admin user
-    const subscriptionsQuery = useMemoFirebase(() => {
-        // Crucially, only form the query if we are certain the user is the admin.
-        if (!firestore || !isAdmin) return null;
-        return query(
-            collectionGroup(firestore, 'subscriptions'),
-            where('status', '==', 'pending')
-        );
-    }, [firestore, isAdmin]);
-
-    const { data: subscriptionDocs, isLoading: isSubscriptionsLoading } = useCollection(subscriptionsQuery);
-
+    // Effect to check user status and admin privileges
     useEffect(() => {
         if (!isUserLoading) {
             if (!user) {
@@ -62,7 +51,21 @@ export default function AdminPage() {
             }
         }
     }, [isUserLoading, user, router, toast]);
+
+    // Construct the query ONLY when we are sure the user is an admin.
+    const subscriptionsQuery = useMemoFirebase(() => {
+        // Return null if not admin, preventing the query from running prematurely.
+        if (!firestore || !isAdmin) return null;
+        return query(
+            collectionGroup(firestore, 'subscriptions'),
+            where('status', '==', 'pending')
+        );
+    }, [firestore, isAdmin]); // This now correctly depends on `isAdmin`.
+
+    // The useCollection hook will now wait until `subscriptionsQuery` is not null.
+    const { data: subscriptionDocs, isLoading: isSubscriptionsLoading } = useCollection(subscriptionsQuery);
     
+    // Effect to process the documents returned from the real-time query
     useEffect(() => {
         if (subscriptionDocs) {
             const pending = subscriptionDocs.map(doc => {
@@ -98,13 +101,12 @@ export default function AdminPage() {
          });
 
         toast({ title: 'Success', description: 'Subscription approved.' });
-        // Optimistically remove from local state for instant UI update
-        setPendingSubscriptions(prev => prev.filter(sub => sub.id !== subscriptionId));
     };
 
-    const isLoading = isUserLoading || (isAdmin && isSubscriptionsLoading);
+    // Combined loading state
+    const isLoading = isUserLoading || (isAdmin && isSubscriptionsLoading && pendingSubscriptions.length === 0);
 
-    // Initial loading state before we know if the user is an admin
+    // Initial loading skeleton before we know if the user is an admin
     if (isUserLoading || !isAdmin) {
         return (
             <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -144,14 +146,16 @@ export default function AdminPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {isLoading && pendingSubscriptions.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={5}>
-                                         <div className="flex items-center justify-center py-10">
-                                            <Skeleton className="h-12 w-full" />
-                                         </div>
-                                    </TableCell>
-                                </TableRow>
+                            {isLoading ? (
+                                 Array.from({ length: 3 }).map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-20" /></TableCell>
+                                        <TableCell><Skeleton className="h-6 w-16 rounded-full" /></TableCell>
+                                        <TableCell className="text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
+                                    </TableRow>
+                                ))
                             ) : pendingSubscriptions.length > 0 ? (
                                 pendingSubscriptions.map((sub) => (
                                 <TableRow key={sub.id}>
