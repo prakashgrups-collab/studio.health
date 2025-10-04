@@ -79,7 +79,7 @@ export default function AdminPage() {
     }
   };
 
-  if (isUserLoading || user?.uid !== adminUid) {
+  if (isUserLoading || !user || user.uid !== adminUid) {
     return (
        <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
         <Skeleton className="h-8 w-1/3" />
