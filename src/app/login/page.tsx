@@ -82,7 +82,7 @@ export default function LoginPage() {
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
 
       router.push('/');
-    } catch (error: any) => {
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
