@@ -28,7 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, AlertTriangle, ShieldCheck, Ban } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
-const ADMIN_UID = '7IM30viO1Dc1FQJdmsQqtY3BNf03';
+const ADMIN_UID = 'V7OY2Agebuc0GSox8FLYc4uvRnp1';
 
 interface SubscriptionRequest {
   id: string;
