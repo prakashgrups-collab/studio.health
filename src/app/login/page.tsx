@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Activity, KeyRound, UserPlus } from 'lucide-react';
+import { Activity, KeyRound, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
 // A "fake" domain to append to phone numbers to use them with email/password auth
@@ -34,6 +34,7 @@ export default function LoginPage() {
   const [name, setName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -163,16 +164,28 @@ export default function LoginPage() {
                 disabled={isLoading}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 relative">
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 placeholder="********"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
+                className="pr-10"
               />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="absolute right-0 top-6 h-7 px-3"
+                onClick={() => setShowPassword(!showPassword)}
+                disabled={isLoading}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                <span className="sr-only">Toggle password visibility</span>
+              </Button>
             </div>
             <Button onClick={handleAuthAction} disabled={isLoading} className="w-full">
               {isLoading ? 'Processing...' : (isSignUp ? 'Sign Up' : 'Sign In')}
