@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CheckCircle, Info } from 'lucide-react';
+import { Loader2, CheckCircle, Info,IndianRupee } from 'lucide-react';
 import {
   setDocumentNonBlocking,
 } from '@/firebase';
@@ -78,6 +78,14 @@ export default function SubscribePage() {
 
     setIsLoading(true);
 
+    // IMPORTANT: Replace with your actual UPI ID and Name
+    const upiId = 'YOUR_UPI_ID@your_upi_provider';
+    const payeeName = 'Your Name';
+    const amount = '200';
+    const transactionNote = 'Swasthya Sahayak Subscription';
+
+    const upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
+
     const subscriptionRef = doc(
       firestore,
       'users',
@@ -96,13 +104,16 @@ export default function SubscribePage() {
     };
 
     setDocumentNonBlocking(subscriptionRef, subscriptionData, { merge: true });
+    
+    // Open UPI payment app
+    window.location.href = upiUrl;
 
     setIsLoading(false);
     setSubscriptionStatus('pending');
 
     toast({
-      title: 'Request Sent!',
-      description: 'Your subscription request is pending approval. You will be notified once it is active.',
+      title: 'Request Sent & Payment Initiated',
+      description: 'Your subscription request is pending. Please complete the payment in your UPI app.',
       action: (
         <Info className="text-blue-500" />
       ),
@@ -135,15 +146,18 @@ export default function SubscribePage() {
           <CardHeader>
             <CardTitle>Subscription Request Pending</CardTitle>
             <CardDescription>
-              Thank you for your request. Your subscription is currently awaiting manual approval.
+              Thank you for your request. Your subscription is currently awaiting manual approval after payment confirmation.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <CheckCircle className="mx-auto h-16 w-16 text-green-500 mb-4" />
             <p className="text-muted-foreground">You can close this page. We will notify you once your subscription is activated.</p>
           </CardContent>
-           <CardFooter>
-            <Button onClick={() => router.push('/')} className="w-full">
+           <CardFooter className="flex flex-col gap-2">
+            <Button onClick={handleSubscribe} className="w-full" variant="secondary">
+                <IndianRupee className="mr-2 h-4 w-4" /> Re-attempt Payment
+            </Button>
+            <Button onClick={() => router.push('/')} className="w-full" variant="outline">
               Go to Homepage
             </Button>
           </CardFooter>
@@ -163,7 +177,7 @@ export default function SubscribePage() {
         <CardHeader>
           <CardTitle>Unlock Your Health Insights</CardTitle>
           <CardDescription>
-            Request a subscription to get full access to AI-powered health reports and progress tracking.
+            Subscribe to get full access to AI-powered health reports and progress tracking.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
@@ -175,7 +189,9 @@ export default function SubscribePage() {
             {isLoading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-             'Request Subscription'
+              <>
+                <IndianRupee className="mr-2 h-4 w-4" /> Pay with UPI & Subscribe
+              </>
             )}
           </Button>
         </CardFooter>
