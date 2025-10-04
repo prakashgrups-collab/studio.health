@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { doc, serverTimestamp, collection, getDocs, query, where, limit } from 'firebase/firestore';
 import { useFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,13 +25,36 @@ export default function SubscribePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [isPending, setIsPending] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(true);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<'none' | 'pending' | 'active'>('none');
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [isUserLoading, user, router]);
+
+   useEffect(() => {
+    const checkSubscriptionStatus = async () => {
+      if (user && firestore) {
+        setIsCheckingStatus(true);
+        const subscriptionsRef = collection(firestore, 'users', user.uid, 'subscriptions');
+        const q = query(subscriptionsRef, limit(1));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+          const subData = querySnapshot.docs[0].data();
+          setSubscriptionStatus(subData.status);
+        } else {
+          setSubscriptionStatus('none');
+        }
+        setIsCheckingStatus(false);
+      } else if (!isUserLoading) {
+        setIsCheckingStatus(false);
+      }
+    };
+    checkSubscriptionStatus();
+  }, [user, firestore, isUserLoading]);
 
   const handleSubscribe = async () => {
     if (!user) {
@@ -45,7 +68,6 @@ export default function SubscribePage() {
 
     setIsLoading(true);
     try {
-      // For this demo, we'll create a pending subscription for manual approval.
       const subscriptionRef = doc(
         firestore,
         'users',
@@ -60,13 +82,12 @@ export default function SubscribePage() {
         userEmail: user.email,
         userName: user.displayName,
         requestDate: serverTimestamp(),
-        status: 'pending', // Status is now pending
+        status: 'pending', 
       };
 
-      // Create subscription document
       setDocumentNonBlocking(subscriptionRef, subscriptionData, { merge: true });
 
-      setIsPending(true);
+      setSubscriptionStatus('pending');
 
       toast({
         title: 'Request Sent!',
@@ -87,7 +108,7 @@ export default function SubscribePage() {
     }
   };
   
-  if (isUserLoading) {
+  if (isUserLoading || isCheckingStatus) {
       return (
         <div className="flex items-center justify-center min-h-screen p-4">
              <Card className="w-[400px]">
@@ -106,7 +127,7 @@ export default function SubscribePage() {
       )
   }
 
-  if (isPending) {
+  if (subscriptionStatus === 'pending') {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
         <Card className="w-full max-w-md text-center">
@@ -130,6 +151,10 @@ export default function SubscribePage() {
     );
   }
 
+  if (subscriptionStatus === 'active') {
+     router.push('/dashboard');
+     return null;
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4">

@@ -17,7 +17,6 @@ import { Loader2 } from 'lucide-react';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 // This is a placeholder for your actual admin UID.
 // You should replace this with the actual UID of your admin user account.
@@ -47,9 +46,10 @@ export default function AdminPage() {
                 fetchPendingSubscriptions();
             }
         }
-    }, [isUserLoading, user, router]);
+    }, [isUserLoading, user, router, toast]);
 
     const fetchPendingSubscriptions = async () => {
+        if (!firestore) return;
         setIsLoading(true);
         try {
             const subscriptionsQuery = query(
@@ -58,16 +58,20 @@ export default function AdminPage() {
             );
             const querySnapshot = await getDocs(subscriptionsQuery);
             const pending: PendingSubscription[] = [];
-            querySnapshot.forEach((doc) => {
+            for (const doc of querySnapshot.docs) {
                 const data = doc.data();
-                pending.push({
-                    id: data.userProfileId,
-                    email: data.userEmail,
-                    name: data.userName,
-                    requestDate: data.requestDate?.toDate().toLocaleDateString() || 'N/A',
-                    subscriptionId: doc.id,
-                });
-            });
+                 // The subscription doc is nested, so the user ID is in the path.
+                const userId = doc.ref.parent.parent?.id;
+                if (userId) {
+                    pending.push({
+                        id: userId,
+                        email: data.userEmail,
+                        name: data.userName,
+                        requestDate: data.requestDate?.toDate().toLocaleDateString() || 'N/A',
+                        subscriptionId: doc.id,
+                    });
+                }
+            }
             setPendingSubscriptions(pending);
         } catch (error) {
             console.error("Error fetching pending subscriptions:", error);
@@ -78,6 +82,7 @@ export default function AdminPage() {
     };
     
     const handleApprove = async (userId: string, subscriptionId: string) => {
+        if (!firestore) return;
         try {
             const userProfileRef = doc(firestore, 'users', userId);
             const subscriptionRef = doc(firestore, 'users', userId, 'subscriptions', subscriptionId);
