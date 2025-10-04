@@ -34,15 +34,17 @@ export default function AdminPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [pendingSubscriptions, setPendingSubscriptions] = useState<PendingSubscription[]>([]);
+    const [isAdmin, setIsAdmin] = useState(false);
 
     // Only run this if we are the admin user
     const subscriptionsQuery = useMemoFirebase(() => {
-        if (!firestore || !user || user.uid !== ADMIN_UID) return null;
+        // Crucially, only form the query if we are certain the user is the admin.
+        if (!firestore || !isAdmin) return null;
         return query(
             collectionGroup(firestore, 'subscriptions'),
             where('status', '==', 'pending')
         );
-    }, [firestore, user]);
+    }, [firestore, isAdmin]);
 
     const { data: subscriptionDocs, isLoading: isSubscriptionsLoading } = useCollection(subscriptionsQuery);
 
@@ -52,7 +54,9 @@ export default function AdminPage() {
                 router.push('/login');
                 return;
             }
-            if (user.uid !== ADMIN_UID) {
+            if (user.uid === ADMIN_UID) {
+                setIsAdmin(true);
+            } else {
                 toast({ variant: 'destructive', title: 'Unauthorized', description: 'You do not have access to this page.' });
                 router.push('/');
             }
@@ -98,9 +102,10 @@ export default function AdminPage() {
         setPendingSubscriptions(prev => prev.filter(sub => sub.id !== subscriptionId));
     };
 
-    const isLoading = isUserLoading || (user?.uid === ADMIN_UID && isSubscriptionsLoading);
+    const isLoading = isUserLoading || (isAdmin && isSubscriptionsLoading);
 
-    if (isLoading && pendingSubscriptions.length === 0) {
+    // Initial loading state before we know if the user is an admin
+    if (isUserLoading || !isAdmin) {
         return (
             <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
                 <Card>
@@ -116,15 +121,6 @@ export default function AdminPage() {
                        </div>
                     </CardContent>
                 </Card>
-            </div>
-        );
-    }
-    
-    // Non-admin users are redirected, but we can show a message just in case.
-    if (!isUserLoading && user?.uid !== ADMIN_UID) {
-        return (
-             <div className="flex items-center justify-center min-h-screen">
-                <p>Redirecting...</p>
             </div>
         );
     }
@@ -151,9 +147,9 @@ export default function AdminPage() {
                             {isLoading && pendingSubscriptions.length === 0 ? (
                                 <TableRow>
                                     <TableCell colSpan={5}>
-                                         <div className="space-y-2">
-                                           <Skeleton className="h-12 w-full" />
-                                       </div>
+                                         <div className="flex items-center justify-center py-10">
+                                            <Skeleton className="h-12 w-full" />
+                                         </div>
                                     </TableCell>
                                 </TableRow>
                             ) : pendingSubscriptions.length > 0 ? (
