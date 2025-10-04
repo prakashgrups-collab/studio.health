@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { collectionGroup, doc, getDocs, query, serverTimestamp, where } from 'firebase/firestore';
 import { useFirebase } from '@/firebase';
@@ -80,28 +80,24 @@ export default function AdminPage() {
         }
     };
     
-    const handleApprove = async (userId: string, subscriptionId: string) => {
+    const handleApprove = (userId: string, subscriptionId: string) => {
         if (!firestore) return;
-        try {
-            const userProfileRef = doc(firestore, 'users', userId);
-            const subscriptionRef = doc(firestore, 'users', userId, 'subscriptions', subscriptionId);
 
-            const endDate = new Date();
-            endDate.setMonth(endDate.getMonth() + 1);
+        const userProfileRef = doc(firestore, 'users', userId);
+        const subscriptionRef = doc(firestore, 'users', userId, 'subscriptions', subscriptionId);
 
-            updateDocumentNonBlocking(userProfileRef, { hasActiveSubscription: true });
-            updateDocumentNonBlocking(subscriptionRef, { 
-                status: 'active',
-                startDate: serverTimestamp(),
-                endDate,
-             });
+        const endDate = new Date();
+        endDate.setMonth(endDate.getMonth() + 1);
 
-            toast({ title: 'Success', description: 'Subscription approved.' });
-            fetchPendingSubscriptions(); // Refresh list
-        } catch (error) {
-            console.error("Error approving subscription:", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Failed to approve subscription.' });
-        }
+        updateDocumentNonBlocking(userProfileRef, { hasActiveSubscription: true });
+        updateDocumentNonBlocking(subscriptionRef, { 
+            status: 'active',
+            startDate: serverTimestamp(),
+            endDate,
+         });
+
+        toast({ title: 'Success', description: 'Subscription approved.' });
+        fetchPendingSubscriptions(); // Refresh list
     };
 
     if (isLoading || isUserLoading) {

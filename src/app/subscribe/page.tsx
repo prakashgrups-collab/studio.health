@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, CheckCircle, Info } from 'lucide-react';
 import {
   setDocumentNonBlocking,
-} from '@/firebase/non-blocking-updates';
+} from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SubscribePage() {
@@ -40,21 +40,31 @@ export default function SubscribePage() {
         setIsCheckingStatus(true);
         const subscriptionsRef = collection(firestore, 'users', user.uid, 'subscriptions');
         const q = query(subscriptionsRef, limit(1));
-        const querySnapshot = await getDocs(q);
+        try {
+          const querySnapshot = await getDocs(q);
 
-        if (!querySnapshot.empty) {
-          const subData = querySnapshot.docs[0].data();
-          setSubscriptionStatus(subData.status);
-        } else {
-          setSubscriptionStatus('none');
+          if (!querySnapshot.empty) {
+            const subData = querySnapshot.docs[0].data();
+            setSubscriptionStatus(subData.status);
+            if (subData.status === 'active') {
+              router.push('/dashboard');
+            }
+          } else {
+            setSubscriptionStatus('none');
+          }
+        } catch (error) {
+           console.error("Error checking subscription status: ", error);
+           setSubscriptionStatus('none');
         }
-        setIsCheckingStatus(false);
+        finally {
+          setIsCheckingStatus(false);
+        }
       } else if (!isUserLoading) {
         setIsCheckingStatus(false);
       }
     };
     checkSubscriptionStatus();
-  }, [user, firestore, isUserLoading]);
+  }, [user, firestore, isUserLoading, router]);
 
   const handleSubscribe = async () => {
     if (!user) {
@@ -67,45 +77,36 @@ export default function SubscribePage() {
     }
 
     setIsLoading(true);
-    try {
-      const subscriptionRef = doc(
-        firestore,
-        'users',
-        user.uid,
-        'subscriptions',
-        'monthly'
-      );
-      
-      const subscriptionData = {
-        id: 'monthly',
-        userProfileId: user.uid,
-        userEmail: user.email,
-        userName: user.displayName,
-        requestDate: serverTimestamp(),
-        status: 'pending', 
-      };
 
-      setDocumentNonBlocking(subscriptionRef, subscriptionData, { merge: true });
+    const subscriptionRef = doc(
+      firestore,
+      'users',
+      user.uid,
+      'subscriptions',
+      'monthly'
+    );
+    
+    const subscriptionData = {
+      id: 'monthly',
+      userProfileId: user.uid,
+      userEmail: user.email,
+      userName: user.displayName,
+      requestDate: serverTimestamp(),
+      status: 'pending', 
+    };
 
-      setSubscriptionStatus('pending');
+    setDocumentNonBlocking(subscriptionRef, subscriptionData, { merge: true });
 
-      toast({
-        title: 'Request Sent!',
-        description: 'Your subscription request is pending approval. You will be notified once it is active.',
-        action: (
-          <Info className="text-blue-500" />
-        ),
-      });
+    setIsLoading(false);
+    setSubscriptionStatus('pending');
 
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Request Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    toast({
+      title: 'Request Sent!',
+      description: 'Your subscription request is pending approval. You will be notified once it is active.',
+      action: (
+        <Info className="text-blue-500" />
+      ),
+    });
   };
   
   if (isUserLoading || isCheckingStatus) {
