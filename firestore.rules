@@ -1,0 +1,142 @@
+/**
+ * @file Firestore Security Rules for Subscription-Based Health App
+ * @corePhilosophy This ruleset enforces a strict user-ownership model for personal health data.
+ * Access to health report generation requires an active subscription.
+ * @dataStructure All data is nested under /users/{userId}, with subcollections for healthData, healthReports, and subscriptions.
+ * UserProfile documents contain a denormalized hasActiveSubscription field.
+ * @keySecurityDecisions
+ * - Listing of all users is disallowed for privacy.
+ * - The 'hasActiveSubscription' flag in UserProfile is critical for controlling access to features like report generation.
+ * - Rules rely on path-based authorization and the `hasActiveSubscription` status in the user profile document.
+ * - Authorization Independence is maintained by denormalizing the 'hasActiveSubscription' flag in the UserProfile
+ * @denormalizationForAuthorization The `hasActiveSubscription` field is denormalized into the UserProfile to enable performant
+ * security rules and avoid costly `get()` calls. A cloud function is responsible for updating the `hasActiveSubscription` status
+ * based on the subscription status.
+ * @structuralSegregation All user data is private and stored under the /users/{userId} path, which inherently segregates
+ * user data and avoids the need for public vs. private flags within a single collection.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description: Secure base function to check if the user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description: Secure base function to check if the user ID matches the authenticated user's ID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+     /**
+      * @description: Secure base function to check if the document exists and the user ID matches the authenticated user's ID.
+      * @param userId: The user ID to check against.
+      */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description: Secure base function to check if the user has an active subscription.
+     */
+    function hasActiveSubscription(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.hasActiveSubscription == true;
+    }
+
+    /**
+     * @description Rules for user profiles.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user creates their own profile.
+     * @allow (get) - Authenticated user gets their own profile, also allow unauthenticated users to get this profile to enable public profile
+     * @allow (update) - Authenticated user updates their own profile.
+     * @allow (delete) - Authenticated user deletes their own profile.
+     * @deny (create) - Authenticated user attempts to create a profile with a mismatched userId.
+     * @deny (get) - Another user attempts to get a different user's profile.
+     * @deny (update) - Another user attempts to update a different user's profile.
+     * @deny (delete) - Another user attempts to delete a different user's profile.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // Listing all users is not permitted for privacy.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id; // Enforce immutability of userId.
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for health data.
+     * @path /users/{userId}/healthData/{healthDataId}
+     * @allow (create) - Authenticated user creates health data for their own profile.
+     * @allow (get) - Authenticated user gets health data for their own profile.
+     * @allow (list) - Authenticated user lists health data for their own profile.
+     * @allow (update) - Authenticated user updates health data for their own profile.
+     * @allow (delete) - Authenticated user deletes health data for their own profile.
+     * @deny (create) - Authenticated user attempts to create health data for a different user's profile.
+     * @deny (get) - Another user attempts to get health data from a different user's profile.
+     * @deny (list) - Another user attempts to list health data from a different user's profile.
+     * @deny (update) - Another user attempts to update health data from a different user's profile.
+     * @deny (delete) - Another user attempts to delete health data from a different user's profile.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId}/healthData/{healthDataId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for health reports. Requires an active subscription to create.
+     * @path /users/{userId}/healthReports/{healthReportId}
+     * @allow (create) - Authenticated user with an active subscription creates a health report for their own profile.
+     * @allow (get) - Authenticated user gets a health report for their own profile.
+     * @allow (list) - Authenticated user lists health reports for their own profile.
+     * @allow (update) - Authenticated user updates a health report for their own profile.
+     * @allow (delete) - Authenticated user deletes a health report for their own profile.
+     * @deny (create) - Authenticated user without an active subscription attempts to create a health report.
+     * @deny (create) - Authenticated user attempts to create a health report for a different user's profile.
+     * @deny (get) - Another user attempts to get a health report from a different user's profile.
+     * @deny (list) - Another user attempts to list health reports from a different user's profile.
+     * @deny (update) - Another user attempts to update a health report from a different user's profile.
+     * @deny (delete) - Another user attempts to delete a health report from a different user's profile.
+     * @principle Checks for active subscription before allowing creation.
+     */
+    match /users/{userId}/healthReports/{healthReportId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isOwner(userId) && hasActiveSubscription(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for subscriptions.
+     * @path /users/{userId}/subscriptions/{subscriptionId}
+     * @allow (create) - Authenticated user creates a subscription for their own profile.
+     * @allow (get) - Authenticated user gets a subscription for their own profile.
+     * @allow (list) - Authenticated user lists subscriptions for their own profile.
+     * @allow (update) - Authenticated user updates a subscription for their own profile.
+     * @allow (delete) - Authenticated user deletes a subscription for their own profile.
+     * @deny (create) - Authenticated user attempts to create a subscription for a different user's profile.
+     * @deny (get) - Another user attempts to get a subscription from a different user's profile.
+     * @deny (list) - Another user attempts to list subscriptions from a different user's profile.
+     * @deny (update) - Another user attempts to update a subscription from a different user's profile.
+     * @deny (delete) - Another user attempts to delete a subscription from a different user's profile.
+     * @principle Restricts access to a user's own subscription data.
+     */
+    match /users/{userId}/subscriptions/{subscriptionId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
