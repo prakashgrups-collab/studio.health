@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +19,13 @@ import { Skeleton } from './ui/skeleton';
 export function UserNav() {
   const { user, isUserLoading, auth } = useFirebase();
   const router = useRouter();
+
+  useEffect(() => {
+    // When the user is logged in, print their UID to the console.
+    if (user) {
+      console.log('Your Admin User ID is:', user.uid);
+    }
+  }, [user]);
 
   const handleLogout = async () => {
     if (auth) {
