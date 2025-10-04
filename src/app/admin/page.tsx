@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -45,7 +44,7 @@ export default function AdminPage() {
         );
     }, [firestore, user]);
 
-    const { data: subscriptionDocs, isLoading: isSubscriptionsLoading, error } = useCollection(subscriptionsQuery);
+    const { data: subscriptionDocs, isLoading: isSubscriptionsLoading } = useCollection(subscriptionsQuery);
 
     useEffect(() => {
         if (!isUserLoading) {
@@ -73,6 +72,8 @@ export default function AdminPage() {
                 }
             }).filter(sub => sub.userId); // Ensure we have a userId
             setPendingSubscriptions(pending);
+        } else {
+            setPendingSubscriptions([]);
         }
     }, [subscriptionDocs]);
 
@@ -99,7 +100,7 @@ export default function AdminPage() {
 
     const isLoading = isUserLoading || (user?.uid === ADMIN_UID && isSubscriptionsLoading);
 
-    if (isLoading) {
+    if (isLoading && pendingSubscriptions.length === 0) {
         return (
             <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
                 <Card>
@@ -120,7 +121,7 @@ export default function AdminPage() {
     }
     
     // Non-admin users are redirected, but we can show a message just in case.
-    if (user?.uid !== ADMIN_UID) {
+    if (!isUserLoading && user?.uid !== ADMIN_UID) {
         return (
              <div className="flex items-center justify-center min-h-screen">
                 <p>Redirecting...</p>
@@ -147,7 +148,15 @@ export default function AdminPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {pendingSubscriptions.length > 0 ? (
+                            {isLoading && pendingSubscriptions.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={5}>
+                                         <div className="space-y-2">
+                                           <Skeleton className="h-12 w-full" />
+                                       </div>
+                                    </TableCell>
+                                </TableRow>
+                            ) : pendingSubscriptions.length > 0 ? (
                                 pendingSubscriptions.map((sub) => (
                                 <TableRow key={sub.id}>
                                     <TableCell className="font-medium">{sub.name}</TableCell>
