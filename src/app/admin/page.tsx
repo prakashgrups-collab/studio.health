@@ -47,7 +47,11 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const subscriptionsQuery = useMemoFirebase(() => {
-    if (!firestore || !user || user.uid !== ADMIN_UID) return null;
+    // Only construct the query if firestore is available and the user is the admin.
+    // Otherwise, return null to prevent an invalid query from running.
+    if (!firestore || !user || user.uid !== ADMIN_UID) {
+      return null;
+    }
     return query(
       collectionGroup(firestore, 'subscriptions'),
       where('status', '==', 'pending')
@@ -61,6 +65,7 @@ export default function AdminPage() {
   } = useCollection<SubscriptionRequest>(subscriptionsQuery);
 
   useEffect(() => {
+    // Redirect non-admin users away from this page.
     if (!isUserLoading && (!user || user.uid !== ADMIN_UID)) {
       router.push('/');
     }
@@ -70,6 +75,7 @@ export default function AdminPage() {
     subscription: SubscriptionRequest,
     action: 'approve' | 'deny'
   ) => {
+    if (!firestore) return;
     try {
       const batch = writeBatch(firestore);
 
@@ -113,8 +119,10 @@ export default function AdminPage() {
       });
     }
   };
-
-  if (isUserLoading || user?.uid !== ADMIN_UID) {
+  
+  // Display a loading spinner while user auth state is being determined
+  // or if the user is not the admin. This prevents showing an empty/broken page.
+  if (isUserLoading || !user || user.uid !== ADMIN_UID) {
     return (
       <div className="flex h-full w-full items-center justify-center p-8">
         <Loader2 className="h-8 w-8 animate-spin" />
