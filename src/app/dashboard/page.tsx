@@ -6,28 +6,16 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { Skeleton } from '@/components/ui/skeleton';
-import { doc, getDoc } from 'firebase/firestore';
 
 export default function DashboardPage() {
-  const { isUserLoading, user, firestore } = useFirebase();
+  const { isUserLoading, user } = useFirebase();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading) {
-      if (!user) {
-        router.push('/login');
-      } else {
-        const checkSubscription = async () => {
-          const userDocRef = doc(firestore, 'users', user.uid);
-          const docSnap = await getDoc(userDocRef);
-          if (docSnap.exists() && !docSnap.data().hasActiveSubscription) {
-            router.push('/subscribe');
-          }
-        };
-        checkSubscription();
-      }
+    if (!isUserLoading && !user) {
+      router.push('/login');
     }
-  }, [isUserLoading, user, router, firestore]);
+  }, [isUserLoading, user, router]);
   
   if (isUserLoading || !user) {
     return (

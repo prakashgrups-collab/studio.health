@@ -8,15 +8,12 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { FilePlus, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { FilePlus, LayoutDashboard } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 
 export function MainNav() {
   const pathname = usePathname();
   const { user } = useFirebase();
-
-  const adminUid = 'V7OY2Agebuc0GSox8FLYc4uvRnp1';
-  const isAdmin = user?.uid === adminUid;
 
   const menuItems = [
     {
@@ -30,15 +27,6 @@ export function MainNav() {
       icon: LayoutDashboard,
     },
   ];
-
-  if (isAdmin) {
-    menuItems.push({
-      href: '/admin',
-      label: 'Admin',
-      icon: ShieldCheck,
-    });
-  }
-
 
   if (!user) {
     return null;

@@ -12,32 +12,20 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import { useFirebase } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
 
 export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [patientName, setPatientName] = useState('');
   const { toast } = useToast();
-  const { isUserLoading, user, firestore } = useFirebase();
+  const { isUserLoading, user } = useFirebase();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading) {
-      if (!user) {
-        router.push('/login');
-      } else {
-        const checkSubscription = async () => {
-          const userDocRef = doc(firestore, 'users', user.uid);
-          const docSnap = await getDoc(userDocRef);
-          if (docSnap.exists() && !docSnap.data().hasActiveSubscription) {
-            router.push('/subscribe');
-          }
-        };
-        checkSubscription();
-      }
+    if (!isUserLoading && !user) {
+      router.push('/login');
     }
-  }, [isUserLoading, user, router, firestore]);
+  }, [isUserLoading, user, router]);
 
   const handleFormSubmit = async (data: HealthReportInput) => {
     setIsLoading(true);

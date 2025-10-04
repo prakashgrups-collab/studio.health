@@ -75,14 +75,14 @@ export default function LoginPage() {
         id: user.uid,
         name: signupName,
         email: signupEmail,
-        hasActiveSubscription: false, 
+        hasActiveSubscription: true, 
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
 
-      router.push('/subscribe');
-    } catch (error: any) {
+      router.push('/');
+    } catch (error: any) => {
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
