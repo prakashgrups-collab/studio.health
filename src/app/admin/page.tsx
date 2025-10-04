@@ -18,9 +18,8 @@ import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 
-// This is a placeholder for your actual admin UID.
-// You should replace this with the actual UID of your admin user account.
-const ADMIN_UID = "REPLACE_WITH_YOUR_ADMIN_UID";
+// This is the UID of the admin user account.
+const ADMIN_UID = "7IM30viO1Dc1FQJdmsQqtY3BNf03";
 
 interface PendingSubscription {
     id: string; // user id
