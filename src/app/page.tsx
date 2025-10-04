@@ -1,8 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import type { HealthReportInput, HealthReportOutput } from '@/ai/flows/generate-health-report';
 import { HealthReportForm } from '@/components/health-report-form';
 import { ReportDisplay } from '@/components/report-display';
@@ -11,40 +10,12 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
-import { useDoc, useFirebase, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-
-interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  hasActiveSubscription: boolean;
-}
 
 export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [patientName, setPatientName] = useState('');
   const { toast } = useToast();
-  const { isUserLoading, user, firestore } = useFirebase();
-  const router = useRouter();
-
-  const userProfileRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
-
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
-
-  useEffect(() => {
-    if (!isUserLoading && !isProfileLoading) {
-      if (!user) {
-        router.push('/login');
-      } else if (userProfile && !userProfile.hasActiveSubscription) {
-        router.push('/subscribe');
-      }
-    }
-  }, [isUserLoading, isProfileLoading, user, userProfile, router]);
 
   const handleFormSubmit = async (data: HealthReportInput) => {
     setIsLoading(true);
@@ -71,27 +42,6 @@ export default function Home() {
       setIsLoading(false);
     }
   };
-  
-  if (isUserLoading || isProfileLoading || !userProfile || !userProfile.hasActiveSubscription) {
-    return (
-      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-        <div className="flex items-center justify-between space-y-2">
-          <Skeleton className="h-8 w-1/3" />
-        </div>
-        <Skeleton className="h-4 w-1/2" />
-        <Card>
-          <CardContent className="p-6">
-            <Skeleton className="h-8 w-1/2 mb-4" />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

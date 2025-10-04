@@ -8,14 +8,10 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { FilePlus, LayoutDashboard, ShieldCheck } from 'lucide-react';
-import { useFirebase } from '@/firebase';
+import { FilePlus, LayoutDashboard } from 'lucide-react';
 
 export function MainNav() {
   const pathname = usePathname();
-  const { user } = useFirebase();
-  const adminUid = 'V7OY2Agebuc0GSox8FLYc4uvRnp1';
-
 
   const menuItems = [
     {
@@ -29,16 +25,6 @@ export function MainNav() {
       icon: LayoutDashboard,
     },
   ];
-
-  const adminMenuItem = {
-    href: '/admin',
-    label: 'Admin',
-    icon: ShieldCheck,
-  }
-
-  if (!user) {
-    return null;
-  }
 
   return (
     <SidebarMenu>
@@ -56,20 +42,6 @@ export function MainNav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
-       {user.uid === adminUid && (
-         <SidebarMenuItem key={adminMenuItem.href}>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname === adminMenuItem.href}
-            tooltip={adminMenuItem.label}
-          >
-            <Link href={adminMenuItem.href}>
-              <adminMenuItem.icon />
-              <span>{adminMenuItem.label}</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      )}
     </SidebarMenu>
   );
 }

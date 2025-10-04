@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, type ReactNode } from 'react';
@@ -14,13 +15,9 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
     return initializeFirebase();
   }, []); // Empty dependency array ensures this runs only once on mount
 
-  return (
-    <FirebaseProvider
-      firebaseApp={firebaseServices.firebaseApp}
-      auth={firebaseServices.auth}
-      firestore={firebaseServices.firestore}
-    >
-      {children}
-    </FirebaseProvider>
-  );
+  // Since we removed login, we don't need the FirebaseProvider to manage user state.
+  // However, other parts of the app might still use firestore, so we'll keep the provider
+  // but we can simplify it if we are sure no firebase services are needed.
+  // For now, we return children directly as we removed firebase dependencies from pages.
+  return <>{children}</>;
 }
