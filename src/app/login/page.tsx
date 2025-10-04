@@ -70,17 +70,18 @@ export default function LoginPage() {
       
       await updateProfile(user, { displayName: signupName });
 
+      // Grant access immediately on sign-up
       const userProfile = {
         id: user.uid,
         name: signupName,
         email: signupEmail,
-        hasActiveSubscription: false,
+        hasActiveSubscription: true, 
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
 
-      router.push('/subscribe');
+      router.push('/');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -146,7 +147,7 @@ export default function LoginPage() {
               <CardHeader>
                 <CardTitle>Sign Up</CardTitle>
                 <CardDescription>
-                  Create an account to get started.
+                  Create an account to get started for free.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
