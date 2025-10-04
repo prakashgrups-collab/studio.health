@@ -2,29 +2,49 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { doc } from 'firebase/firestore';
 import type { HealthReportInput, HealthReportOutput } from '@/ai/flows/generate-health-report';
 import { HealthReportForm } from '@/components/health-report-form';
 import { ReportDisplay } from '@/components/report-display';
-import { handleGenerateReport, isApiKeySet } from '@/app/actions';
+import { handleGenerateReport } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
+import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 
 export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasApiKey, setHasApiKey] = useState<boolean | null>(null);
   const [patientName, setPatientName] = useState('');
   const { toast } = useToast();
+  const { isUserLoading, user, firestore } = useFirebase();
+  const router = useRouter();
+  const [isSubscriptionLoading, setSubscriptionLoading] = useState(true);
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProfile, isLoading: isUserProfileLoading } = useDoc(userProfileRef);
 
   useEffect(() => {
-    async function checkKey() {
-      const { isSet } = await isApiKeySet();
-      setHasApiKey(isSet);
+    if (!isUserLoading && !user) {
+      router.push('/login');
     }
-    checkKey();
-  }, []);
+  }, [isUserLoading, user, router]);
+
+  useEffect(() => {
+    if (!isUserProfileLoading) {
+      setSubscriptionLoading(false);
+      if (userProfile && !userProfile.hasActiveSubscription) {
+        router.push('/subscribe');
+      }
+    }
+  }, [isUserProfileLoading, userProfile, router]);
+
 
   const handleFormSubmit = async (data: HealthReportInput) => {
     setIsLoading(true);
@@ -51,6 +71,27 @@ export default function Home() {
       setIsLoading(false);
     }
   };
+  
+  if (isUserLoading || isSubscriptionLoading || !userProfile?.hasActiveSubscription) {
+    return (
+      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+        <div className="flex items-center justify-between space-y-2">
+          <Skeleton className="h-8 w-1/3" />
+        </div>
+        <Skeleton className="h-4 w-1/2" />
+        <Card>
+          <CardContent className="p-6">
+            <Skeleton className="h-8 w-1/2 mb-4" />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -63,21 +104,9 @@ export default function Home() {
         Enter your health data below to generate a comprehensive health report in Hindi.
       </p>
       
-      {hasApiKey === null && (
-         <Card>
-          <CardContent className="p-6">
-            <Skeleton className="h-8 w-1/2 mb-4" />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          </CardContent>
-        </Card>
-      )}
-      {hasApiKey === true && <HealthReportForm onSubmit={handleFormSubmit} isLoading={isLoading} />}
+      <HealthReportForm onSubmit={handleFormSubmit} isLoading={isLoading} />
       
-      {(isLoading || report) && hasApiKey && <Separator className="my-8" />}
+      {(isLoading || report) && <Separator className="my-8" />}
 
       {isLoading && (
         <Card>

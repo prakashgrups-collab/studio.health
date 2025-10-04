@@ -1,7 +1,6 @@
 {
   "entities": {
     "UserProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
       "description": "Represents a user's profile with their personal and health-related information.",
@@ -14,34 +13,17 @@
           "type": "string",
           "description": "User's full name."
         },
-        "age": {
-          "type": "number",
-          "description": "User's age in years."
-        },
-        "gender": {
+        "email": {
           "type": "string",
-          "description": "User's gender."
+          "format": "email"
         },
-        "heightCm": {
-          "type": "number",
-          "description": "User's height in centimeters."
-        },
-        "weightKg": {
-          "type": "number",
-          "description": "User's weight in kilograms."
+        "hasActiveSubscription": {
+          "type": "boolean"
         }
       },
-      "required": [
-        "id",
-        "name",
-        "age",
-        "gender",
-        "heightCm",
-        "weightKg"
-      ]
+      "required": ["id", "name", "email", "hasActiveSubscription"]
     },
     "HealthData": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "HealthData",
       "type": "object",
       "description": "Represents the user's health data at a specific point in time.",
@@ -56,28 +38,22 @@
         },
         "timestamp": {
           "type": "string",
-          "description": "Timestamp indicating when the data was recorded.",
           "format": "date-time"
         },
         "bodyFatPercentage": {
-          "type": "number",
-          "description": "User's body fat percentage."
+          "type": "number"
         },
         "bmi": {
-          "type": "number",
-          "description": "User's Body Mass Index."
+          "type": "number"
         },
         "bmr": {
-          "type": "number",
-          "description": "User's Basal Metabolic Rate."
+          "type": "number"
         },
         "visceralFat": {
-          "type": "number",
-          "description": "User's visceral fat level."
+          "type": "number"
         },
         "musclePercentage": {
-          "type": "number",
-          "description": "User's muscle percentage."
+          "type": "number"
         }
       },
       "required": [
@@ -92,7 +68,6 @@
       ]
     },
     "HealthReport": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "HealthReport",
       "type": "object",
       "description": "Represents a health report generated for a user based on their health data.",
@@ -106,16 +81,13 @@
           "description": "Reference to HealthData. (Relationship: HealthData 1:1 HealthReport)"
         },
         "reportTextHindi": {
-          "type": "string",
-          "description": "The generated health report text in Hindi."
+          "type": "string"
         },
         "potentialHealthRisks": {
-          "type": "string",
-          "description": "Analysis of potential health risks based on the data."
+          "type": "string"
         },
         "improvementSuggestions": {
-          "type": "string",
-          "description": "Suggestions for diet, exercise, and lifestyle improvements."
+          "type": "string"
         }
       },
       "required": [
@@ -127,7 +99,6 @@
       ]
     },
     "Subscription": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Subscription",
       "type": "object",
       "description": "Represents a user's subscription status and details.",
@@ -142,113 +113,47 @@
         },
         "startDate": {
           "type": "string",
-          "description": "The date the subscription started.",
           "format": "date-time"
         },
         "endDate": {
           "type": "string",
-          "description": "The date the subscription ends.",
           "format": "date-time"
         },
         "status": {
           "type": "string",
-          "description": "The status of the subscription (e.g., active, inactive, cancelled)."
+          "enum": ["active", "inactive", "cancelled"]
         }
       },
-      "required": [
-        "id",
-        "userProfileId",
-        "startDate",
-        "endDate",
-        "status"
-      ]
+      "required": ["id", "userProfileId", "startDate", "endDate", "status"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores user profiles. Includes a denormalized 'hasActiveSubscription' boolean managed via a cloud function trigger on /users/{userId}/subscriptions/{subscriptionId} documents to determine if the user has an active subscription for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            }
-          ]
-        }
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
       },
-      {
-        "path": "/users/{userId}/healthData/{healthDataId}",
-        "definition": {
-          "entityName": "HealthData",
-          "schema": {
-            "$ref": "#/backend/entities/HealthData"
-          },
-          "description": "Stores health data for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "healthDataId",
-              "description": "The unique identifier for the health data entry."
-            }
-          ]
-        }
+      "description": "Stores user profiles. Includes a denormalized 'hasActiveSubscription' boolean managed via a cloud function trigger on /users/{userId}/subscriptions/{subscriptionId} documents to determine if the user has an active subscription for authorization independence."
+    },
+    "/users/{userId}/healthData/{healthDataId}": {
+      "schema": {
+        "$ref": "#/entities/HealthData"
       },
-      {
-        "path": "/users/{userId}/healthReports/{healthReportId}",
-        "definition": {
-          "entityName": "HealthReport",
-          "schema": {
-            "$ref": "#/backend/entities/HealthReport"
-          },
-          "description": "Stores health reports generated for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "healthReportId",
-              "description": "The unique identifier for the health report."
-            }
-          ]
-        }
+      "description": "Stores health data for a specific user."
+    },
+    "/users/{userId}/healthReports/{healthReportId}": {
+      "schema": {
+        "$ref": "#/entities/HealthReport"
       },
-      {
-        "path": "/users/{userId}/subscriptions/{subscriptionId}",
-        "definition": {
-          "entityName": "Subscription",
-          "schema": {
-            "$ref": "#/backend/entities/Subscription"
-          },
-          "description": "Stores subscription information for a specific user. Changes here trigger a cloud function to update the 'hasActiveSubscription' field in the /users/{userId} document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "subscriptionId",
-              "description": "The unique identifier for the subscription."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure data security, scalability, and debuggability, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database Based Access Control), and QAPs (Rules are not Filters). The core structure revolves around user-owned data with path-based authorization, and denormalization is used to ensure authorization independence.\n\nUser profiles and related data are stored under the `/users/{userId}` path, ensuring that only the authenticated user can access their own data. This pattern supports secure list operations (QAPs) because rules can easily filter based on the `userId`.\n\nSubscription information is also stored under `/users/{userId}/subscriptions/{subscriptionId}`. The subscription status dictates whether a user has access to health report generation. A scheduled function should ensure that the subscription `status` and `endDate` are updated regularly. Another field called `hasActiveSubscription` is denormalized into the UserProfile for performant security rules and will be managed with a cloud function that observes the changes in the subscription status, guaranteeing authorization independence by avoiding `get()` calls.\n\nHealth data and reports are also nested under the user's path (`/users/{userId}/healthData/{healthDataId}` and `/users/{userId}/healthReports/{healthReportId}` respectively) to maintain ownership and simplify security rules.  This design ensures that listing health data or reports is secure (QAPs) because it's scoped to the authenticated user's path.\n\nThis structure avoids hierarchical authorization dependencies by denormalizing the 'hasActiveSubscription' flag, making security rules simpler and more robust. It enforces a clear and predictable schema, aiding debuggability and maintainability."
+      "description": "Stores health reports generated for a specific user."
+    },
+    "/users/{userId}/subscriptions/{subscriptionId}": {
+      "schema": {
+        "$ref": "#/entities/Subscription"
+      },
+      "description": "Stores subscription information for a specific user. Changes here trigger a cloud function to update the 'hasActiveSubscription' field in the /users/{userId} document."
+    }
   }
 }

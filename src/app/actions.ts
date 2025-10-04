@@ -172,7 +172,7 @@ ${getHealthRisks()}
 }
 
 export async function isApiKeySet(): Promise<{ isSet: boolean }> {
-    return { isSet: true }; // Always return true as we are not using the API key
+    return { isSet: !!process.env.GOOGLE_API_KEY };
 }
 
 export async function handleGenerateReport(
