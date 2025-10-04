@@ -14,10 +14,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, CheckCircle } from 'lucide-react';
+import { Loader2, CheckCircle, Info } from 'lucide-react';
 import {
   setDocumentNonBlocking,
-  updateDocumentNonBlocking,
 } from '@/firebase/non-blocking-updates';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -26,6 +25,7 @@ export default function SubscribePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -45,10 +45,7 @@ export default function SubscribePage() {
 
     setIsLoading(true);
     try {
-      // In a real app, you would integrate with a payment provider like Stripe or Razorpay.
-      // For this demo, we'll simulate a successful payment and update the user's subscription status.
-
-      const userProfileRef = doc(firestore, 'users', user.uid);
+      // For this demo, we'll create a pending subscription for manual approval.
       const subscriptionRef = doc(
         firestore,
         'users',
@@ -57,39 +54,36 @@ export default function SubscribePage() {
         'monthly'
       );
       
-      const endDate = new Date();
-      endDate.setMonth(endDate.getMonth() + 1);
-
       const subscriptionData = {
         id: 'monthly',
         userProfileId: user.uid,
-        startDate: serverTimestamp(),
-        endDate,
-        status: 'active',
+        userEmail: user.email,
+        userName: user.displayName,
+        requestDate: serverTimestamp(),
+        status: 'pending', // Status is now pending
       };
 
-      // Create subscription and update user profile
+      // Create subscription document
       setDocumentNonBlocking(subscriptionRef, subscriptionData, { merge: true });
-      updateDocumentNonBlocking(userProfileRef, { hasActiveSubscription: true });
+
+      setIsPending(true);
 
       toast({
-        title: 'Subscription Successful!',
-        description: 'Welcome! You now have full access.',
+        title: 'Request Sent!',
+        description: 'Your subscription request is pending approval. You will be notified once it is active.',
         action: (
-          <CheckCircle className="text-green-500" />
+          <Info className="text-blue-500" />
         ),
       });
-
-      // Redirect to the main app page after a short delay
-      setTimeout(() => router.push('/'), 2000);
 
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Subscription Failed',
+        title: 'Request Failed',
         description: error.message || 'An unexpected error occurred.',
       });
-       setIsLoading(false);
+    } finally {
+      setIsLoading(false);
     }
   };
   
@@ -112,13 +106,38 @@ export default function SubscribePage() {
       )
   }
 
+  if (isPending) {
+    return (
+      <div className="flex items-center justify-center min-h-screen p-4">
+        <Card className="w-full max-w-md text-center">
+          <CardHeader>
+            <CardTitle>Subscription Request Pending</CardTitle>
+            <CardDescription>
+              Thank you for your request. Your subscription is currently awaiting manual approval.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CheckCircle className="mx-auto h-16 w-16 text-green-500 mb-4" />
+            <p className="text-muted-foreground">You can close this page. We will notify you once your subscription is activated.</p>
+          </CardContent>
+           <CardFooter>
+            <Button onClick={() => router.push('/')} className="w-full">
+              Go to Homepage
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Unlock Your Health Insights</CardTitle>
           <CardDescription>
-            Subscribe to get full access to AI-powered health reports and progress tracking.
+            Request a subscription to get full access to AI-powered health reports and progress tracking.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
@@ -130,7 +149,7 @@ export default function SubscribePage() {
             {isLoading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-             'Subscribe Now'
+             'Request Subscription'
             )}
           </Button>
         </CardFooter>
