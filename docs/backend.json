@@ -128,7 +128,7 @@
     }
   },
   "auth": {
-    "providers": ["phone"]
+    "providers": ["email"]
   },
   "firestore": {
     "/users/{userId}": {
