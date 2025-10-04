@@ -11,21 +11,40 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
-import { useFirebase } from '@/firebase';
+import { useDoc, useFirebase, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+
+interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  hasActiveSubscription: boolean;
+}
 
 export default function Home() {
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [patientName, setPatientName] = useState('');
   const { toast } = useToast();
-  const { isUserLoading, user } = useFirebase();
+  const { isUserLoading, user, firestore } = useFirebase();
   const router = useRouter();
 
+  const userProfileRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
+    if (!isUserLoading && !isProfileLoading) {
+      if (!user) {
+        router.push('/login');
+      } else if (userProfile && !userProfile.hasActiveSubscription) {
+        router.push('/subscribe');
+      }
     }
-  }, [isUserLoading, user, router]);
+  }, [isUserLoading, isProfileLoading, user, userProfile, router]);
 
   const handleFormSubmit = async (data: HealthReportInput) => {
     setIsLoading(true);
@@ -53,7 +72,7 @@ export default function Home() {
     }
   };
   
-  if (isUserLoading || !user) {
+  if (isUserLoading || isProfileLoading || !userProfile || !userProfile.hasActiveSubscription) {
     return (
       <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
         <div className="flex items-center justify-between space-y-2">

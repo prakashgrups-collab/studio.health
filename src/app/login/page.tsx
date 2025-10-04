@@ -70,18 +70,18 @@ export default function LoginPage() {
       
       await updateProfile(user, { displayName: signupName });
 
-      // Grant access immediately on sign-up
+      // User needs to be approved by admin
       const userProfile = {
         id: user.uid,
         name: signupName,
         email: signupEmail,
-        hasActiveSubscription: true, 
+        hasActiveSubscription: false, 
       };
       
       const userDocRef = doc(firestore, 'users', user.uid);
       setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
 
-      router.push('/');
+      router.push('/subscribe');
     } catch (error: any) {
       toast({
         variant: 'destructive',

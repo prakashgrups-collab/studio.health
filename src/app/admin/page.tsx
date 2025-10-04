@@ -24,6 +24,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 interface UserProfile {
   id: string;
@@ -60,6 +61,7 @@ export default function AdminPage() {
   const { data: pendingUsers, isLoading: isLoadingUsers } = useCollection<UserProfile>(pendingUsersQuery);
 
   const handleUpdateSubscription = async (userId: string, status: boolean) => {
+    if (!firestore) return;
     setUpdatingUsers((prev) => [...prev, userId]);
     try {
       const userDocRef = doc(firestore, 'users', userId);
