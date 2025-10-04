@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -13,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Loader2, PartyPopper } from 'lucide-react';
+import { Loader2, CreditCard } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -47,6 +48,8 @@ export default function SubscribePage() {
     setIsActivating(true);
     try {
       const userDocRef = doc(firestore, 'users', user.uid);
+      // In a real app, this would be triggered after a successful payment via a webhook.
+      // Here, we simulate it on button click.
       await updateDoc(userDocRef, { hasActiveSubscription: true });
       toast({
         title: 'Subscription Activated!',
@@ -84,23 +87,24 @@ export default function SubscribePage() {
     <div className="flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <PartyPopper className="mx-auto h-12 w-12 text-primary" />
-          <CardTitle className="mt-4 text-2xl font-bold">One Last Step!</CardTitle>
+          <CreditCard className="mx-auto h-12 w-12 text-primary" />
+          <CardTitle className="mt-4 text-2xl font-bold">Activate Your Subscription</CardTitle>
           <CardDescription>
-            Activate your free subscription to get instant access to all features of Swasthya Sahayak.
+            Get full access to Swasthya Sahayak for just ₹200 per month.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-center text-sm text-muted-foreground">
-            By activating, you agree to our terms of service. No payment required.
-          </p>
+          <div className="text-center p-4 bg-muted/50 rounded-lg">
+            <p className="text-sm text-muted-foreground">Monthly Plan</p>
+            <p className="text-4xl font-bold">₹200<span className="text-lg font-normal text-muted-foreground">/month</span></p>
+          </div>
         </CardContent>
         <CardFooter>
           <Button onClick={handleActivateSubscription} className="w-full" disabled={isActivating}>
             {isActivating ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-              'Activate Free Subscription'
+              'Pay ₹200 and Activate'
             )}
           </Button>
         </CardFooter>
