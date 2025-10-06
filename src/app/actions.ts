@@ -17,6 +17,8 @@ const HealthReportInputSchema = z.object({
   visceralFat: z.number().describe("User's visceral fat level"),
   bodyAge: z.number().describe("User's body age"),
   skeletalMusclePercentage: z.number().describe("User's skeletal muscle percentage"),
+  bloodPressure: z.string().describe("User's blood pressure"),
+  bloodSugarLevel: z.number().describe("User's blood sugar level"),
 });
 
 function getBmiStatus(bmi: number): string {
@@ -70,6 +72,32 @@ function getSkeletalMuscleStatus(percentage: number, gender: string): string {
     }
 }
 
+function getBloodPressureStatus(bp: string): string {
+    const parts = bp.split('/');
+    if (parts.length !== 2) return 'अमान्य (Invalid)';
+    const systolic = parseInt(parts[0], 10);
+    const diastolic = parseInt(parts[1], 10);
+
+    if (isNaN(systolic) || isNaN(diastolic)) return 'अमान्य (Invalid)';
+    
+    if (systolic < 90 || diastolic < 60) return 'निम्न (Low)';
+    if (systolic <= 120 && diastolic <= 80) return 'सामान्य (Normal)';
+    if (systolic >= 121 && systolic <= 129 && diastolic < 80) return 'बढ़ा हुआ (Elevated)';
+    if (systolic >= 130 && systolic <= 139 || diastolic >= 80 && diastolic <= 89) return 'उच्च रक्तचाप स्टेज 1 (Hypertension Stage 1)';
+    if (systolic >= 140 || diastolic >= 90) return 'उच्च रक्तचाप स्टेज 2 (Hypertension Stage 2)';
+    if (systolic > 180 || diastolic > 120) return 'उच्च रक्तचाप संकट (Hypertensive Crisis)';
+    
+    return 'सामान्य (Normal)';
+}
+
+function getBloodSugarStatus(sugar: number): string {
+    // Assuming fasting blood sugar
+    if (sugar < 70) return 'निम्न (Low)';
+    if (sugar >= 70 && sugar <= 100) return 'सामान्य (Normal)';
+    if (sugar >= 101 && sugar <= 125) return 'प्रीडायबिटीज (Prediabetes)';
+    return 'मधुमेह (Diabetes)';
+}
+
 
 function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const bmiStatus = getBmiStatus(data.bmi);
@@ -77,6 +105,8 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const subcutaneousFatStatus = getSubcutaneousFatStatus(data.subcutaneousFat, data.gender);
     const visceralFatStatus = getVisceralFatStatus(data.visceralFat);
     const skeletalMuscleStatus = getSkeletalMuscleStatus(data.skeletalMusclePercentage, data.gender);
+    const bloodPressureStatus = getBloodPressureStatus(data.bloodPressure);
+    const bloodSugarStatus = getBloodSugarStatus(data.bloodSugarLevel);
 
     const getHealthRisks = () => {
         const risks = [];
@@ -103,6 +133,16 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
         }
         if ( (data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30) ) {
             risks.push("- **उच्च कंकाल की मांसपेशी (High Skeletal Muscle):** जबकि स्वस्थ मांसपेशियां महत्वपूर्ण हैं, अत्यधिक उच्च स्तर भी शरीर पर तनाव का संकेत दे सकता है, खासकर अगर यह उचित पोषण और आराम के साथ संतुलित न हो।");
+        }
+        
+        const bpParts = data.bloodPressure.split('/');
+        const systolic = parseInt(bpParts[0], 10);
+        if (systolic >= 130) {
+            risks.push("- **उच्च रक्तचाप (High Blood Pressure):** आपका रक्तचाप बढ़ा हुआ है, जिससे हृदय रोग, स्ट्रोक और गुर्दे की बीमारियों का खतरा बढ़ जाता है।");
+        }
+
+        if (data.bloodSugarLevel > 100) {
+            risks.push("- **उच्च रक्त शर्करा (High Blood Sugar):** आपका रक्त शर्करा का स्तर सामान्य से अधिक है, जो प्रीडायबिटीज या मधुमेह का संकेत हो सकता है।");
         }
 
         if (data.bodyAge > data.age) {
@@ -139,26 +179,34 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
    - **स्थिति:** ${bmiStatus}
    - **स्पष्टीकरण:** बॉडी मास इंडेक्स (बीएमआई) आपकी ऊंचाई के संबंध में आपके वजन का मूल्यांकन करता है। यह एक सामान्य संकेतक है कि आपका वजन स्वस्थ श्रेणी में है या नहीं। आपका "${bmiStatus}" स्तर बताता है कि आपको अपने वजन पर ध्यान देने की आवश्यकता हो सकती है, चाहे वह कम हो या अधिक, क्योंकि यह समग्र स्वास्थ्य को प्रभावित कर सकता है।
 
-<H>**2. शारीरिक वसा प्रतिशत (Body Fat %):**</H> ${data.bodyFatPercentage}%
+<H>**2. रक्तचाप (Blood Pressure):**</H> ${data.bloodPressure} mmHg
+   - **स्थिति:** ${bloodPressureStatus}
+   - **स्पष्टीकरण:** रक्तचाप आपकी धमनियों की दीवारों पर रक्त द्वारा लगाए गए दबाव का माप है। सामान्य रक्तचाप बनाए रखना हृदय स्वास्थ्य के लिए महत्वपूर्ण है। आपका "${bloodPressureStatus}" स्तर एक महत्वपूर्ण संकेतक है।
+
+<H>**3. रक्त शर्करा (Blood Sugar):**</H> ${data.bloodSugarLevel} mg/dL
+   - **स्थिति:** ${bloodSugarStatus}
+   - **स्पष्टीकरण:** रक्त शर्करा का स्तर आपके रक्त में ग्लूकोज की मात्रा को इंगित करता है। यह ऊर्जा चयापचय के लिए महत्वपूर्ण है। आपका "${bloodSugarStatus}" स्तर मधुमेह के जोखिम का आकलन करने में मदद करता है।
+
+<H>**4. शारीरिक वसा प्रतिशत (Body Fat %):**</H> ${data.bodyFatPercentage}%
    - **स्थिति:** ${bodyFatStatus}
    - **स्पष्टीकरण:** यह आपके शरीर के कुल वजन में से वसा के हिस्से को प्रतिशत में मापता है। ऊर्जा भंडारण, विटामिन अवशोषण और हार्मोन विनियमन के लिए शारीरिक वसा आवश्यक है। हालांकि, "${bodyFatStatus}" श्रेणी का मतलब है कि वसा का स्तर आदर्श सीमा से बाहर हो सकता है, जिससे स्वास्थ्य संबंधी समस्याएं हो सकती हैं।
 
-<H>**3. चमड़े के नीचे की वसा (Subcutaneous Fat):**</H> ${data.subcutaneousFat}%
+<H>**5. चमड़े के नीचे की वसा (Subcutaneous Fat):**</H> ${data.subcutaneousFat}%
    - **स्थिति:** ${subcutaneousFatStatus}
    - **स्पष्टीकरण:** यह वसा त्वचा के ठीक नीचे पाया जाता है और शरीर के तापमान को नियंत्रित करने में मदद करता है। आपका "${subcutaneousFatStatus}" स्तर यह इंगित करता है कि क्या यह एक स्वस्थ सीमा के भीतर है।
 
-<H>**4. आंत का वसा (Visceral Fat):**</H> स्तर ${data.visceralFat}
+<H>**6. आंत का वसा (Visceral Fat):**</H> स्तर ${data.visceralFat}
    - **स्थिति:** ${visceralFatStatus}
    - **स्पष्टीकरण:** यह वसा आपके पेट के अंगों, जैसे कि यकृत, अग्न्याशय और आंतों के आसपास जमा होता है। यह चयापचय सिंड्रोम, टाइप 2 मधुमेह और हृदय रोग जैसी गंभीर स्वास्थ्य स्थितियों के लिए एक महत्वपूर्ण जोखिम कारक है। आपका "${visceralFatStatus}" स्तर यह दर्शाता है कि आपको जीवनशैली में बदलाव पर विचार करने की आवश्यकता हो सकती है।
 
-<H>**5. कंकाल की मांसपेशी (Skeletal Muscle):**</H> ${data.skeletalMusclePercentage}%
+<H>**7. कंकाल की मांसपेशी (Skeletal Muscle):**</H> ${data.skeletalMusclePercentage}%
    - **स्थिति:** ${skeletalMuscleStatus}
    - **स्पष्टीकरण:** यह उन मांसपेशियों का प्रतिशत है जो आपकी हड्डियों से जुड़ी होती हैं और शरीर की गति, मुद्रा और शक्ति के लिए जिम्मेदार होती हैं। एक स्वस्थ कंकाल की मांसपेशी प्रतिशत चयापचय को बढ़ावा देता है और उम्र बढ़ने के साथ ताकत बनाए रखने में मदद करता है। आपका "${skeletalMuscleStatus}" स्तर आपकी वर्तमान मांसपेशियों की स्थिति को इंगित करता है।
 
-<H>**6. शारीरिक आयु (Body Age):**</H> ${data.bodyAge} वर्ष
+<H>**8. शारीरिक आयु (Body Age):**</H> ${data.bodyAge} वर्ष
    - **स्पष्टीकरण:** शारीरिक आयु आपके शरीर की चयापचय दर (BMR) और अन्य स्वास्थ्य संकेतकों के आधार पर एक गणना है। यह आपकी वास्तविक आयु की तुलना में आपके शरीर के समग्र स्वास्थ्य और फिटनेस का अनुमान लगाता है। यदि आपकी शारीरिक आयु आपकी वास्तविक आयु से अधिक है, तो यह संकेत हो सकता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।
 
-<H>**7. बेसल मेटाबोलिक रेट (BMR):**</H> ${data.bmr} कैलोरी/दिन
+<H>**9. बेसल मेटाबोलिक रेट (BMR):**</H> ${data.bmr} कैलोरी/दिन
    - **स्पष्टीकरण:** बेसल मेटाबोलिक रेट (बीएमआर) वह ऊर्जा या कैलोरी की मात्रा है जो आपके शरीर को आराम की स्थिति में बुनियादी कार्यों (जैसे सांस लेना, रक्त परिसंचरण) को बनाए रखने के लिए चाहिए। यह जानना वजन प्रबंधन के लिए महत्वपूर्ण है, क्योंकि यह आपको यह समझने में मदद करता है कि आपको प्रतिदिन कितनी कैलोरी का सेवन करना चाहिए।
 
 <H>--------------------------------</H>

@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -24,6 +25,8 @@ const HealthReportInputSchema = z.object({
   visceralFat: z.number().describe('User\u0027s visceral fat level'),
   bodyAge: z.number().describe('User\u0027s body age'),
   skeletalMusclePercentage: z.number().describe('User\u0027s skeletal muscle percentage'),
+  bloodPressure: z.string().describe('User\u0027s blood pressure'),
+  bloodSugarLevel: z.number().describe('User\u0027s blood sugar level'),
 });
 export type HealthReportInput = z.infer<typeof HealthReportInputSchema>;
 
@@ -46,6 +49,8 @@ const generateHealthReportPrompt = ai.definePrompt({
 
   - Personal Information (Name, Age, Gender)
   - BMI and Weight Status
+  - Blood Pressure Analysis
+  - Blood Sugar Analysis
   - Analysis of Body Fat, Subcutaneous Fat, and Visceral Fat
   - Body Age
   - Skeletal Muscle
@@ -58,6 +63,8 @@ const generateHealthReportPrompt = ai.definePrompt({
   Gender: {{{gender}}}
   Height: {{{height}}} cm
   Weight: {{{weight}}} kg
+  Blood Pressure: {{{bloodPressure}}}
+  Blood Sugar: {{{bloodSugarLevel}}} mg/dL
   Body Fat: {{{bodyFatPercentage}}}%
   Subcutaneous Fat: {{{subcutaneousFat}}}%
   BMI: {{{bmi}}}

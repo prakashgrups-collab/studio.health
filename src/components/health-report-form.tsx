@@ -52,6 +52,8 @@ const formSchema = z.object({
   visceralFat: z.coerce.number().positive('Visceral Fat must be a positive number.'),
   bodyAge: z.coerce.number().int().positive('Body Age must be a positive number.'),
   skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
+  bloodPressure: z.string().regex(/^\d{2,3}\/\d{2,3}$/, 'Must be in format like 120/80'),
+  bloodSugarLevel: z.coerce.number().positive('Blood Sugar must be a positive number.'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -86,6 +88,8 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
       visceralFat: 0,
       bodyAge: 0,
       skeletalMusclePercentage: 0,
+      bloodPressure: '120/80',
+      bloodSugarLevel: 90,
     },
   });
 
@@ -350,6 +354,32 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                   <FormLabel>Skeletal Muscle %</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="e.g., 35" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="bloodPressure"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Blood Pressure (e.g., 120/80)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., 120/80" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="bloodSugarLevel"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Blood Sugar Level (mg/dL)</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 90" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
