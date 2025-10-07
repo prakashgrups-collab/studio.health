@@ -56,10 +56,6 @@
         "musclePercentage": {
           "type": "number"
         },
-        "bloodPressure": {
-          "type": "string",
-          "description": "User's blood pressure, e.g., '120/80'."
-        },
         "bloodSugarLevel": {
           "type": "number",
           "description": "User's blood sugar level in mg/dL."
@@ -74,7 +70,6 @@
         "bmr",
         "visceralFat",
         "musclePercentage",
-        "bloodPressure",
         "bloodSugarLevel"
       ]
     },
