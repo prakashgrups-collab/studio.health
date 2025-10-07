@@ -55,10 +55,6 @@
         },
         "musclePercentage": {
           "type": "number"
-        },
-        "bloodSugarLevel": {
-          "type": "number",
-          "description": "User's blood sugar level in mg/dL."
         }
       },
       "required": [
@@ -69,8 +65,7 @@
         "bmi",
         "bmr",
         "visceralFat",
-        "musclePercentage",
-        "bloodSugarLevel"
+        "musclePercentage"
       ]
     },
     "HealthReport": {
