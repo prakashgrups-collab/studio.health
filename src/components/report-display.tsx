@@ -23,107 +23,114 @@ interface ReportDisplayProps {
 export function ReportDisplay({ report, name }: ReportDisplayProps) {
   const reportContentRef = useRef<HTMLDivElement>(null);
 
-  const handleSavePdf = () => {
+  const handleSavePdf = async () => {
     const input = reportContentRef.current;
     if (input) {
-      // Temporarily change style for PDF generation to avoid issues with dark mode
-      const originalBackgroundColor = input.style.backgroundColor;
-      const originalColor = input.style.color;
-      input.style.backgroundColor = 'white';
-      input.style.color = 'black';
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
       
-      const preElement = input.querySelector('pre');
-      let originalPreBg = '';
-      if(preElement) {
-        originalPreBg = preElement.style.backgroundColor;
-        preElement.style.backgroundColor = 'transparent';
-      }
+      const reportSections = input.querySelectorAll('.report-section');
+      
+      for (let i = 0; i < reportSections.length; i++) {
+        const section = reportSections[i] as HTMLElement;
+        
+        // Temporarily change style for PDF generation
+        const originalBackgroundColor = section.style.backgroundColor;
+        const originalColor = section.style.color;
+        section.style.backgroundColor = 'white';
+        section.style.color = 'black';
 
-      html2canvas(input, {
-         scale: 2, // Increase scale for better resolution
-         useCORS: true,
-         backgroundColor: '#ffffff'
-        }).then((canvas) => {
+        const canvas = await html2canvas(section, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+        });
+
         // Restore original styles
-        input.style.backgroundColor = originalBackgroundColor;
-        input.style.color = originalColor;
-        if(preElement) {
-            preElement.style.backgroundColor = originalPreBg;
-        }
+        section.style.backgroundColor = originalBackgroundColor;
+        section.style.color = originalColor;
 
         const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
         const imgWidth = canvas.width;
         const imgHeight = canvas.height;
         const ratio = imgWidth / imgHeight;
-        
+
         const widthInPdf = pdfWidth - 20; // margin 10mm on each side
-        const heightInPdf = widthInPdf / ratio;
-
-        let heightLeft = heightInPdf;
-        let position = 10; // top margin
-
-        pdf.addImage(imgData, 'PNG', 10, position, widthInPdf, heightInPdf);
-        heightLeft -= (pdfHeight - 20); // page height with margin
-
-        while (heightLeft > 0) {
-          position = heightLeft - heightInPdf + 10; // move to next content block
+        let heightInPdf = widthInPdf / ratio;
+        
+        if (i > 0) {
           pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 10, position, widthInPdf, heightInPdf);
-          heightLeft -= (pdfHeight - 20);
         }
         
-        const fileName = `${name.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
-        pdf.save(fileName);
-      });
+        // If the content is larger than the page, it will be scaled down.
+        if (heightInPdf > pdfHeight - 20) {
+            heightInPdf = pdfHeight - 20;
+        }
+
+        const y = (pdfHeight - heightInPdf) / 2; // Center vertically
+
+        pdf.addImage(imgData, 'PNG', 10, y > 10 ? y : 10, widthInPdf, heightInPdf);
+      }
+
+      const fileName = `${name.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
+      pdf.save(fileName);
     }
   };
   
   const renderReportContent = () => {
-    const parts = report.report.split(/(<H>|<\/H>|<div.*?>|<\/div>)/g);
-    let isDiv = false;
-    let divStyle: React.CSSProperties = {};
+    const sections = report.report.split('<H>---');
+    
+    return sections.map((section, sectionIndex) => {
+        // Find all parts including <H> tags for styling
+        const parts = section.split(/(<H>|<\/H>|<div.*?>|<\/div>)/g);
+        let isDiv = false;
+        let divStyle: React.CSSProperties = {};
 
-    return parts.map((part, index) => {
-      if (part.startsWith('<div')) {
-        isDiv = true;
-        const styleMatch = part.match(/style="([^"]*)"/);
-        const style: React.CSSProperties = {};
-        if (styleMatch) {
-            styleMatch[1].split(';').forEach(s => {
-                const [key, value] = s.split(':');
-                if (key && value) {
-                    (style as any)[key.trim().replace(/-([a-z])/g, g => g[1].toUpperCase())] = value.trim();
-                }
-            });
-        }
-        divStyle = style;
-        return null;
-      }
-      if (part === '</div>') {
-        isDiv = false;
-        divStyle = {};
-        return null;
-      }
-      if (isDiv) {
-        // This is a simplified parser, might need to be more robust
-        const content = part.replace(/<\/?b>/g, '').replace(/<\/?strong>/g, '');
-        return <div key={index} style={divStyle}><strong>{content}</strong></div>
-      }
+        return (
+            <div key={sectionIndex} className="report-section mb-4 p-4 bg-muted/30 rounded-lg">
+                <pre className="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
+                    {parts.map((part, index) => {
+                         if (part.startsWith('<div')) {
+                            isDiv = true;
+                            const styleMatch = part.match(/style="([^"]*)"/);
+                            const style: React.CSSProperties = {};
+                            if (styleMatch) {
+                                styleMatch[1].split(';').forEach(s => {
+                                    const [key, value] = s.split(':');
+                                    if (key && value) {
+                                        (style as any)[key.trim().replace(/-([a-z])/g, g => g[1].toUpperCase())] = value.trim();
+                                    }
+                                });
+                            }
+                            divStyle = style;
+                            return null;
+                        }
+                        if (part === '</div>') {
+                            isDiv = false;
+                            divStyle = {};
+                            return null;
+                        }
+                        if (isDiv) {
+                            const content = part.replace(/<\/?b>/g, '').replace(/<\/?strong>/g, '');
+                            return <div key={index} style={divStyle}><strong>{content}</strong></div>
+                        }
 
-      if (part === '<H>') {
-        return null;
-      }
-      if (part === '</H>') {
-        return null;
-      }
-      // Check if the previous part was <H>
-      if (index > 0 && parts[index - 1] === '<H>') {
-         return <strong key={index} className="text-primary">{part}</strong>;
-      }
-      return <Fragment key={index}>{part}</Fragment>;
+                        if (part === '<H>') {
+                            return null;
+                        }
+                        if (part === '</H>') {
+                            return null;
+                        }
+                        // Check if the previous part was <H>
+                        if (index > 0 && parts[index - 1] === '<H>') {
+                            return <strong key={index} className="text-primary">{part}</strong>;
+                        }
+                        return <Fragment key={index}>{part}</Fragment>;
+                    })}
+                </pre>
+            </div>
+        );
     });
   };
 
@@ -148,10 +155,8 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={reportContentRef} className="prose dark:prose-invert max-w-none p-4 bg-muted/30 rounded-lg">
-            <pre className="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-                {renderReportContent()}
-            </pre>
+        <div ref={reportContentRef} className="prose dark:prose-invert max-w-none">
+            {renderReportContent()}
         </div>
       </CardContent>
     </Card>
