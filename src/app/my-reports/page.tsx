@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Eye, FolderClock, AlertCircle, Download, Share2, Package, Loader2 } from 'lucide-react';
+import { Eye, FolderClock, AlertCircle, Download, Share2, Package, Loader2, Search } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +17,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { Checkbox } from '@/components/ui/checkbox';
 import JSZip from 'jszip';
+import { Input } from '@/components/ui/input';
 
 
 type HealthReport = {
@@ -34,6 +35,7 @@ export default function MyReportsPage() {
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
   const [selectedReports, setSelectedReports] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
 
 
   const reportsQuery = useMemoFirebase(() => {
@@ -43,11 +45,18 @@ export default function MyReportsPage() {
 
   const { data: reports, isLoading: areReportsLoading, error } = useCollection<HealthReport>(reportsQuery);
 
+  const filteredReports = useMemo(() => {
+    if (!reports) return [];
+    return reports.filter(report => 
+      report.patientName.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [reports, searchTerm]);
+
   const isLoading = isUserLoading || areReportsLoading;
 
   const handleSelectAll = (checked: boolean) => {
-    if (checked && reports) {
-      setSelectedReports(reports.map(r => r.id));
+    if (checked && filteredReports) {
+      setSelectedReports(filteredReports.map(r => r.id));
     } else {
       setSelectedReports([]);
     }
@@ -264,6 +273,15 @@ export default function MyReportsPage() {
         <CardHeader>
           <CardTitle>Report History</CardTitle>
           <CardDescription>A list of all your past health reports.</CardDescription>
+           <div className="relative pt-2">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search by patient name..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading && (
@@ -292,14 +310,20 @@ export default function MyReportsPage() {
                 </Button>
             </div>
           )}
+          
+          {!isLoading && !error && filteredReports.length === 0 && reports && reports.length > 0 && (
+            <div className="text-center py-8">
+                <p className="text-muted-foreground">No reports found for "{searchTerm}".</p>
+            </div>
+          )}
 
-          {!isLoading && !error && reports && reports.length > 0 && (
+          {!isLoading && !error && filteredReports.length > 0 && (
             <Table>
               <TableHeader>
                 <TableRow>
                    <TableHead className="w-[50px]">
                     <Checkbox
-                      checked={selectedReports.length === reports.length && reports.length > 0}
+                      checked={selectedReports.length === filteredReports.length && filteredReports.length > 0}
                       onCheckedChange={handleSelectAll}
                       aria-label="Select all"
                     />
@@ -310,7 +334,7 @@ export default function MyReportsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {reports.map((report) => (
+                {filteredReports.map((report) => (
                   <TableRow key={report.id} data-state={selectedReports.includes(report.id) && "selected"}>
                      <TableCell>
                       <Checkbox
