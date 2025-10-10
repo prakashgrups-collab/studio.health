@@ -52,7 +52,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   1.  <strong class="text-primary">इसका मतलब है:</strong> A very detailed, simple, and comprehensive explanation in conversational Hindi of what the indicator is and why it's important.
   2.  <strong class="text-primary">Ideal Range:</strong> The ideal range for that indicator. **The 'Ideal Range' label and its value MUST be in English, and the value should be wrapped in a green-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**. For gender-specific ranges, provide both.
   3.  <strong class="text-primary">आपका मान:</strong> The user's specific value and their status (e.g., Normal, High, Low) in conversational Hindi.
-  4.  <strong class="text-primary">सेहत का खतरा:</strong> A very detailed and comprehensive explanation in conversational Hindi of the potential health risks associated with their specific value. Be very specific about the risks.
+  4.  <strong class="text-primary">Analysis:</strong> A very detailed and comprehensive explanation in conversational Hindi of the potential health risks associated with their specific value. Be very specific about the risks.
 
   The indicators to analyze are:
   - BMI and Weight Status
