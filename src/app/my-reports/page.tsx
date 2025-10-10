@@ -9,12 +9,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Eye, FolderClock, AlertCircle, Download, Share2 } from 'lucide-react';
+import { Eye, FolderClock, AlertCircle, Download, Share2, Package, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { Checkbox } from '@/components/ui/checkbox';
+import JSZip from 'jszip';
+
 
 type HealthReport = {
   id: string;
@@ -30,6 +33,7 @@ export default function MyReportsPage() {
   const { user, firestore, isUserLoading } = useFirebase();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const [selectedReports, setSelectedReports] = useState<string[]>([]);
 
 
   const reportsQuery = useMemoFirebase(() => {
@@ -41,61 +45,87 @@ export default function MyReportsPage() {
 
   const isLoading = isUserLoading || areReportsLoading;
 
-  const generatePdf = async (report: HealthReport): Promise<jsPDF> => {
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = report.report;
-    tempDiv.style.position = 'absolute';
-    tempDiv.style.left = '-9999px';
-    tempDiv.style.width = '800px'; 
-    tempDiv.style.padding = '20px';
-    tempDiv.style.backgroundColor = 'white';
-    document.body.appendChild(tempDiv);
-  
-    // Ensure all styles are applied
-    const elements = tempDiv.querySelectorAll('*');
-    elements.forEach((el: any) => {
-      el.style.color = 'black';
-      if (el.classList.contains('text-primary')) {
-        el.style.color = '#16a34a';
-      }
-    });
+  const handleSelectAll = (checked: boolean) => {
+    if (checked && reports) {
+      setSelectedReports(reports.map(r => r.id));
+    } else {
+      setSelectedReports([]);
+    }
+  };
 
-    const canvas = await html2canvas(tempDiv, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-    });
-    
-    document.body.removeChild(tempDiv);
+  const handleSelectOne = (id: string, checked: boolean) => {
+    if (checked) {
+      setSelectedReports(prev => [...prev, id]);
+    } else {
+      setSelectedReports(prev => prev.filter(reportId => reportId !== id));
+    }
+  };
 
+  const generatePdf = async (report: HealthReport): Promise<Blob> => {
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    const imgData = canvas.toDataURL('image/png');
-    const imgProps = pdf.getImageProperties(imgData);
-    const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-    let heightLeft = imgHeight;
-    let position = 0;
-    
-    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-    heightLeft -= pdfHeight;
-
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-      heightLeft -= pdfHeight;
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = report.report;
+  
+    const sections = Array.from(tempDiv.querySelectorAll('.report-section'));
+    let yPos = 0;
+  
+    for (let i = 0; i < sections.length; i += 2) {
+      if (i > 0) {
+        pdf.addPage();
+      }
+      const container = document.createElement('div');
+      container.style.position = 'absolute';
+      container.style.left = '-9999px';
+      container.style.width = '800px';
+      container.style.padding = '20px';
+      container.style.backgroundColor = 'white';
+      
+      const chunk = sections.slice(i, i + 2);
+      chunk.forEach(section => container.appendChild(section.cloneNode(true)));
+      
+      document.body.appendChild(container);
+  
+      container.querySelectorAll('*').forEach((el: any) => {
+        el.style.color = 'black';
+        if (el.classList.contains('text-primary')) {
+          el.style.color = '#16a34a';
+        }
+      });
+  
+      const canvas = await html2canvas(container, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+      });
+  
+      document.body.removeChild(container);
+  
+      const imgData = canvas.toDataURL('image/png');
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight);
     }
     
-    return pdf;
+    return pdf.output('blob');
   };
 
   const handleDownload = async (report: HealthReport) => {
     setIsProcessing(report.id);
     try {
-      const pdf = await generatePdf(report);
+      const pdfBlob = await generatePdf(report);
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
       const fileName = `${report.patientName.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
-      pdf.save(fileName);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
       toast({ title: 'Success', description: 'Report downloaded.' });
     } catch (error) {
       console.error("Error generating PDF:", error);
@@ -112,8 +142,7 @@ export default function MyReportsPage() {
   const handleShare = async (report: HealthReport) => {
     setIsProcessing(report.id);
      try {
-      const pdf = await generatePdf(report);
-      const pdfBlob = pdf.output('blob');
+      const pdfBlob = await generatePdf(report);
       const fileName = `${report.patientName.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
       const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
@@ -128,7 +157,14 @@ export default function MyReportsPage() {
           title: 'Sharing not supported',
           description: "Your browser doesn't support file sharing. The PDF will be downloaded instead.",
         });
-        handleDownload(report);
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       }
     } catch (error: any) {
         if (error.name !== 'AbortError') { 
@@ -144,6 +180,46 @@ export default function MyReportsPage() {
     }
   };
 
+  const handleBulkDownload = async () => {
+    if (selectedReports.length === 0 || !reports) return;
+    setIsProcessing('bulk-download');
+    
+    try {
+      const zip = new JSZip();
+      for (const reportId of selectedReports) {
+        const report = reports.find(r => r.id === reportId);
+        if (report) {
+          const pdfBlob = await generatePdf(report);
+          const fileName = `${report.patientName.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
+          zip.file(fileName, pdfBlob);
+        }
+      }
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'health-reports.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({ title: 'Success', description: `${selectedReports.length} reports downloaded.` });
+
+    } catch (error) {
+       console.error("Error generating zip:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Error creating zip file',
+        description: 'Could not download the reports. Please try again.',
+      });
+    } finally {
+      setIsProcessing(null);
+      setSelectedReports([]);
+    }
+  };
+
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -152,6 +228,16 @@ export default function MyReportsPage() {
           <FolderClock className="w-8 h-8" />
           My Saved Reports
         </h1>
+         {selectedReports.length > 0 && (
+          <Button onClick={handleBulkDownload} disabled={isProcessing === 'bulk-download'}>
+            {isProcessing === 'bulk-download' ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+                <Package className="mr-2 h-4 w-4" />
+            )}
+            Download Selected ({selectedReports.length})
+          </Button>
+        )}
       </div>
       <p className="text-muted-foreground">
         Here are all the health reports you have generated and saved.
@@ -194,6 +280,13 @@ export default function MyReportsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                   <TableHead className="w-[50px]">
+                    <Checkbox
+                      checked={selectedReports.length === reports.length}
+                      onCheckedChange={handleSelectAll}
+                      aria-label="Select all"
+                    />
+                  </TableHead>
                   <TableHead>Patient Name</TableHead>
                   <TableHead>Date Generated</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -201,7 +294,14 @@ export default function MyReportsPage() {
               </TableHeader>
               <TableBody>
                 {reports.map((report) => (
-                  <TableRow key={report.id}>
+                  <TableRow key={report.id} data-state={selectedReports.includes(report.id) && "selected"}>
+                     <TableCell>
+                      <Checkbox
+                        checked={selectedReports.includes(report.id)}
+                        onCheckedChange={(checked) => handleSelectOne(report.id, !!checked)}
+                        aria-label={`Select report for ${report.patientName}`}
+                      />
+                    </TableCell>
                     <TableCell className="font-medium">{report.patientName}</TableCell>
                     <TableCell>
                       {report.createdAt
@@ -219,7 +319,7 @@ export default function MyReportsPage() {
                           variant="outline" 
                           size="sm" 
                           onClick={() => handleDownload(report)}
-                          disabled={isProcessing === report.id}
+                          disabled={isProcessing === report.id || isProcessing === 'bulk-download'}
                         >
                           <Download className="mr-2 h-4 w-4" />
                            {isProcessing === report.id ? 'Downloading...' : 'Download'}
@@ -228,7 +328,7 @@ export default function MyReportsPage() {
                           variant="outline" 
                           size="sm"
                           onClick={() => handleShare(report)}
-                          disabled={isProcessing === report.id}
+                          disabled={isProcessing === report.id || isProcessing === 'bulk-download'}
                         >
                           <Share2 className="mr-2 h-4 w-4" />
                           {isProcessing === report.id ? 'Sharing...' : 'Share'}
@@ -244,5 +344,3 @@ export default function MyReportsPage() {
     </div>
   );
 }
-
-    

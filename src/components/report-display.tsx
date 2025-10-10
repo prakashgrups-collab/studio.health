@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import {
@@ -12,7 +12,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Share2 } from 'lucide-react';
+import { Download, Share2, Loader2 } from 'lucide-react';
 import type { HealthReportOutput } from '@/ai/flows/generate-health-report';
 import { useToast } from '@/hooks/use-toast';
 
@@ -24,70 +24,83 @@ interface ReportDisplayProps {
 export function ReportDisplay({ report, name }: ReportDisplayProps) {
   const reportContentRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const [isProcessing, setIsProcessing] = useState<string | null>(null);
 
-  const generatePdf = async (): Promise<jsPDF> => {
-    const input = reportContentRef.current;
-    if (!input) {
-      throw new Error('Report content not found.');
-    }
-
-    // Clone the node to modify styles without affecting the displayed content
-    const clone = input.cloneNode(true) as HTMLDivElement;
-    clone.style.position = 'absolute';
-    clone.style.left = '-9999px';
-    clone.style.width = '800px'; // A fixed width for consistent PDF layout
-    clone.style.padding = '20px';
-    clone.style.backgroundColor = 'white';
-    document.body.appendChild(clone);
-    
-    // Ensure all text is black for the PDF
-    clone.querySelectorAll('*').forEach((el: any) => {
-        el.style.color = 'black';
-        // Specifically handle the green primary color for headings
-        if (el.classList.contains('text-primary')) {
-            el.style.color = '#16a34a'; // A standard green
-        }
-    });
-    
-    const canvas = await html2canvas(clone, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff'
-    });
-    
-    // Clean up the cloned node
-    document.body.removeChild(clone);
-
+  const generatePdf = async (): Promise<Blob> => {
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-
-    const imgData = canvas.toDataURL('image/png');
-    const imgProps = pdf.getImageProperties(imgData);
-    const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-    let heightLeft = imgHeight;
-    let position = 0;
-
-    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-    heightLeft -= pdfHeight;
-
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-      heightLeft -= pdfHeight;
+    const tempDiv = document.createElement('div');
+    if (reportContentRef.current) {
+        tempDiv.innerHTML = reportContentRef.current.innerHTML;
+    } else {
+        throw new Error('Report content ref not found');
     }
+    
+    // Find all section elements to process them
+    const sections = Array.from(tempDiv.querySelectorAll('.report-section'));
+    let firstPage = true;
+  
+    for (let i = 0; i < sections.length; i += 2) {
+        if (!firstPage) {
+            pdf.addPage();
+        }
+        
+        const container = document.createElement('div');
+        container.style.position = 'absolute';
+        container.style.left = '-9999px';
+        container.style.width = '800px';
+        container.style.padding = '20px';
+        container.style.backgroundColor = 'white';
 
-    return pdf;
+        // Take two sections at a time
+        const chunk = sections.slice(i, i + 2);
+        chunk.forEach(section => container.appendChild(section.cloneNode(true)));
+        
+        document.body.appendChild(container);
+
+        // Apply styles for PDF
+        container.querySelectorAll('*').forEach((el: any) => {
+            el.style.color = 'black';
+            if (el.classList.contains('text-primary')) {
+                el.style.color = '#16a34a';
+            }
+        });
+
+        const canvas = await html2canvas(container, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+        });
+
+        document.body.removeChild(container);
+
+        const imgData = canvas.toDataURL('image/png');
+        const imgProps = pdf.getImageProperties(imgData);
+        const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight);
+        
+        firstPage = false;
+    }
+    
+    return pdf.output('blob');
   };
 
 
   const handleSavePdf = async () => {
+    setIsProcessing('download');
     try {
-      const pdf = await generatePdf();
+      const pdfBlob = await generatePdf();
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
       const fileName = `${name.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
-      pdf.save(fileName);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({
@@ -95,13 +108,15 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
         title: 'Error generating PDF',
         description: 'Could not generate the PDF. Please try again.',
       });
+    } finally {
+        setIsProcessing(null);
     }
   };
 
   const handleShare = async () => {
+    setIsProcessing('share');
     try {
-      const pdf = await generatePdf();
-      const pdfBlob = pdf.output('blob');
+      const pdfBlob = await generatePdf();
       const fileName = `${name.toLowerCase().replace(/\s/g, '-')}-health-report.pdf`;
       const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
@@ -112,7 +127,6 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
           files: [pdfFile],
         });
       } else {
-        // Fallback for browsers that don't support sharing files
         toast({
           title: 'Sharing not supported',
           description: "Your browser doesn't support file sharing. The PDF will be downloaded instead.",
@@ -120,7 +134,7 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
         handleSavePdf();
       }
     } catch (error: any) {
-        if (error.name !== 'AbortError') { // Don't show error if user cancels share
+        if (error.name !== 'AbortError') { 
             console.error("Error sharing report:", error);
             toast({
                 variant: 'destructive',
@@ -128,6 +142,8 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
                 description: 'Could not share the report. Please try again.',
             });
         }
+    } finally {
+        setIsProcessing(null);
     }
   };
   
@@ -141,12 +157,20 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
           </CardDescription>
         </div>
         <div className="flex gap-2 shrink-0">
-          <Button variant="outline" onClick={handleSavePdf}>
-            <Download className="mr-2" />
+          <Button variant="outline" onClick={handleSavePdf} disabled={!!isProcessing}>
+            {isProcessing === 'download' ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+                <Download className="mr-2" />
+            )}
             Save as PDF
           </Button>
-          <Button variant="outline" onClick={handleShare}>
-            <Share2 className="mr-2" />
+          <Button variant="outline" onClick={handleShare} disabled={!!isProcessing}>
+            {isProcessing === 'share' ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+                <Share2 className="mr-2" />
+            )}
             Share
           </Button>
         </div>
@@ -157,5 +181,3 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
     </Card>
   );
 }
-
-    
