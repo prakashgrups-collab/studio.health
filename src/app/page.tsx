@@ -10,8 +10,11 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
+import { useFirebase, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 export default function Home() {
+  const { user, firestore } = useFirebase();
   const [report, setReport] = useState<HealthReportOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [patientName, setPatientName] = useState('');
@@ -31,6 +34,19 @@ export default function Home() {
         });
       } else {
         setReport(result.data);
+        if (result.data && user && firestore) {
+          const reportsRef = collection(firestore, `users/${user.uid}/healthReports`);
+          addDocumentNonBlocking(reportsRef, {
+            userId: user.uid,
+            patientName: data.name,
+            report: result.data.report,
+            createdAt: serverTimestamp(),
+          });
+          toast({
+            title: 'Report Saved',
+            description: 'The new health report has been saved to your account.',
+          });
+        }
       }
     } catch (error) {
       toast({

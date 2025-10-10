@@ -8,7 +8,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
-import { FilePlus, LayoutDashboard } from 'lucide-react';
+import { FilePlus, LayoutDashboard, FolderClock } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -30,6 +30,11 @@ export function MainNav() {
       href: '/',
       label: 'Generate Report',
       icon: FilePlus,
+    },
+    {
+      href: '/my-reports',
+      label: 'My Reports',
+      icon: FolderClock,
     },
     {
       href: '/dashboard',

@@ -8,7 +8,8 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { useFirebase } from '@/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirebase, setDocumentNonBlocking } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -22,11 +23,10 @@ import { useToast } from '@/hooks/use-toast';
 import { Activity, KeyRound, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 
-// A "fake" domain to append to phone numbers to use them with email/password auth
 const FAKE_EMAIL_DOMAIN = '@swasthyasahayak.app';
 
 export default function LoginPage() {
-  const { auth, user, isUserLoading } = useFirebase();
+  const { auth, firestore, user, isUserLoading } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -44,21 +44,21 @@ export default function LoginPage() {
   }, [user, isUserLoading, router]);
 
   const handleAuthAction = async () => {
-    if (!auth) {
+    if (!auth || !firestore) {
       toast({
         variant: 'destructive',
         title: 'Authentication Error',
-        description: 'Firebase Auth is not initialized.',
+        description: 'Firebase is not initialized.',
       });
       return;
     }
     if (!phoneNumber) {
-        toast({
-            variant: 'destructive',
-            title: 'Validation Error',
-            description: 'Please enter your phone number.',
-        });
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Validation Error',
+        description: 'Please enter your phone number.',
+      });
+      return;
     }
     setIsLoading(true);
 
@@ -69,6 +69,16 @@ export default function LoginPage() {
         // Handle Sign Up
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(userCredential.user, { displayName: name });
+        
+        // Create user profile in Firestore
+        const userRef = doc(firestore, 'users', userCredential.user.uid);
+        setDocumentNonBlocking(userRef, {
+          uid: userCredential.user.uid,
+          name: name,
+          email: userCredential.user.email,
+          createdAt: serverTimestamp(),
+        }, {});
+
         toast({
           title: 'Account Created',
           description: 'You have been successfully signed up.',
@@ -99,7 +109,7 @@ export default function LoginPage() {
           case 'auth/email-already-in-use':
             errorMessage = 'An account with this phone number already exists. Please sign in or use a different number.';
             break;
-           case 'auth/weak-password':
+          case 'auth/weak-password':
             errorMessage = 'The password is too weak. It must be at least 6 characters long.';
             break;
           default:
@@ -191,7 +201,7 @@ export default function LoginPage() {
               {isLoading ? 'Processing...' : (isSignUp ? 'Sign Up' : 'Sign In')}
             </Button>
             <Button variant="link" onClick={() => setIsSignUp(!isSignUp)} className="w-full">
-              {isSignUp ? 'Already have an account? Sign In' : 'Don\'t have an account? Sign Up'}
+              {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Sign Up"}
             </Button>
           </div>
         </CardContent>

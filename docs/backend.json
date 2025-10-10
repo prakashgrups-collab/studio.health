@@ -12,69 +12,58 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who generated the report. (Relationship: User 1:N HealthReport)"
+          "description": "Reference to the User who generated the report."
         },
-        "reportData": {
+        "patientName": {
           "type": "string",
-          "description": "The complete health report data in JSON format. This includes all personal information, BMI, body composition analysis, health risks and improvement suggestions.",
-          "format": "json"
+          "description": "The name of the patient for the report."
         },
-        "reportDate": {
+        "report": {
+          "type": "string",
+          "description": "The complete health report content, usually in markdown or a similar format."
+        },
+        "createdAt": {
           "type": "string",
           "description": "The date and time the report was generated.",
           "format": "date-time"
-        },
-        "reportLanguage": {
-          "type": "string",
-          "description": "The language the report was generated in (e.g., 'Hindi')."
         }
       },
       "required": [
         "id",
         "userId",
-        "reportData",
-        "reportDate",
-        "reportLanguage"
+        "patientName",
+        "report",
+        "createdAt"
       ]
     },
-    "User": {
+    "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "User",
+      "title": "UserProfile",
       "type": "object",
       "description": "Represents a user of the application.",
       "properties": {
-        "id": {
+        "uid": {
           "type": "string",
-          "description": "Unique identifier for the User."
+          "description": "Unique identifier for the User, matching Firebase Auth UID."
         },
         "name": {
           "type": "string",
           "description": "The user's name."
         },
-        "age": {
-          "type": "number",
-          "description": "The user's age in years."
-        },
-        "gender": {
+        "email": {
           "type": "string",
-          "description": "The user's gender."
+          "description": "The user's email address."
         },
-        "heightCm": {
-          "type": "number",
-          "description": "The user's height in centimeters."
-        },
-        "weightKg": {
-          "type": "number",
-          "description": "The user's weight in kilograms."
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
-        "id",
+        "uid",
         "name",
-        "age",
-        "gender",
-        "heightCm",
-        "weightKg"
+        "email",
+        "createdAt"
       ]
     }
   },
@@ -89,9 +78,9 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "UserProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/UserProfile"
           },
           "description": "Stores user profile information. The 'userId' is derived from 'request.auth.uid'.",
           "params": [
@@ -122,7 +111,6 @@
           ]
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure data ownership and facilitate secure data access based on user authentication. The core principle is to provide authorization independence and prevent the need for complex `get()` operations in security rules.  We achieve this by structuring the data around the user's ID and leveraging path-based authorization.\n\n1.  **User Data:** User profiles are stored in `/users/{userId}`.  This allows for straightforward ownership checks. The `userId` is derived from `request.auth.uid` during data creation or modification.\n2.  **Health Reports:** Health reports are stored as subcollections under each user's document, at `/users/{userId}/healthReports/{reportId}`. This establishes a clear ownership model: only the authenticated user (identified by `request.auth.uid`) can access or modify their own health reports. Since the health reports are directly tied to the user's document, we don't need to store any additional role or membership information on the health report documents themselves. This avoids complex security rules. No denormalization needed.\n\nThis design avoids hierarchical authorization dependencies, as access control is determined by the document's path, which directly reflects ownership. This enables simple and robust security rules based on `request.auth.uid` without relying on `get()` calls. This structure also supports secure `list` operations because all health reports under a given `/users/{userId}` path belong to that user, preventing unauthorized access.\n"
+    ]
   }
 }
