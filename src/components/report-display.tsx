@@ -29,7 +29,6 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
   const generatePdf = async (): Promise<Blob> => {
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
     const tempDiv = document.createElement('div');
     if (reportContentRef.current) {
         tempDiv.innerHTML = reportContentRef.current.innerHTML;
@@ -39,49 +38,65 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
     
     // Find all section elements to process them
     const sections = Array.from(tempDiv.querySelectorAll('.report-section'));
-    let firstPage = true;
   
     for (let i = 0; i < sections.length; i += 2) {
-        if (!firstPage) {
-            pdf.addPage();
-        }
-        
-        const container = document.createElement('div');
-        container.style.position = 'absolute';
-        container.style.left = '-9999px';
-        container.style.width = '800px';
-        container.style.padding = '20px';
-        container.style.backgroundColor = 'white';
+      if (i > 0) {
+        pdf.addPage();
+      }
+      
+      const container = document.createElement('div');
+      container.style.position = 'absolute';
+      container.style.left = '-9999px';
+      container.style.width = '800px';
+      container.style.padding = '20px';
+      container.style.backgroundColor = 'white';
+      container.style.fontFamily = "'PT Sans', sans-serif";
 
-        // Take two sections at a time
-        const chunk = sections.slice(i, i + 2);
-        chunk.forEach(section => container.appendChild(section.cloneNode(true)));
-        
-        document.body.appendChild(container);
+      // Take two sections at a time
+      const chunk = sections.slice(i, i + 2);
+      chunk.forEach(section => container.appendChild(section.cloneNode(true)));
+      
+      document.body.appendChild(container);
 
-        // Apply styles for PDF
-        container.querySelectorAll('*').forEach((el: any) => {
-            el.style.color = 'black';
-            if (el.classList.contains('text-primary')) {
-                el.style.color = '#16a34a';
-            }
-        });
+      // Apply styles for PDF
+      container.querySelectorAll('*').forEach((el: any) => {
+          el.style.color = 'black';
+          if (el.classList.contains('text-primary')) {
+              el.style.color = '#16a34a'; // Use a specific color for PDF consistency
+          }
+           if (el.tagName === 'PRE') {
+            el.style.whiteSpace = 'pre-wrap';
+            el.style.wordWrap = 'break-word';
+          }
+      });
 
-        const canvas = await html2canvas(container, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-        });
+      const canvas = await html2canvas(container, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          windowWidth: container.scrollWidth,
+          windowHeight: container.scrollHeight,
+      });
 
-        document.body.removeChild(container);
+      document.body.removeChild(container);
 
-        const imgData = canvas.toDataURL('image/png');
-        const imgProps = pdf.getImageProperties(imgData);
-        const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      const imgData = canvas.toDataURL('image/png');
+      const imgProps = pdf.getImageProperties(imgData);
+      const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      
+      let heightLeft = imgHeight;
+      let position = 0;
+      
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
 
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight);
-        
-        firstPage = false;
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
     }
     
     return pdf.output('blob');

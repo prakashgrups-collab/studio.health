@@ -64,12 +64,10 @@ export default function MyReportsPage() {
   const generatePdf = async (report: HealthReport): Promise<Blob> => {
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = report.report;
   
     const sections = Array.from(tempDiv.querySelectorAll('.report-section'));
-    let yPos = 0;
   
     for (let i = 0; i < sections.length; i += 2) {
       if (i > 0) {
@@ -81,6 +79,7 @@ export default function MyReportsPage() {
       container.style.width = '800px';
       container.style.padding = '20px';
       container.style.backgroundColor = 'white';
+      container.style.fontFamily = "'PT Sans', sans-serif";
       
       const chunk = sections.slice(i, i + 2);
       chunk.forEach(section => container.appendChild(section.cloneNode(true)));
@@ -92,12 +91,18 @@ export default function MyReportsPage() {
         if (el.classList.contains('text-primary')) {
           el.style.color = '#16a34a';
         }
+        if (el.tagName === 'PRE') {
+          el.style.whiteSpace = 'pre-wrap';
+          el.style.wordWrap = 'break-word';
+        }
       });
   
       const canvas = await html2canvas(container, {
         scale: 2,
         useCORS: true,
         backgroundColor: '#ffffff',
+        windowWidth: container.scrollWidth,
+        windowHeight: container.scrollHeight,
       });
   
       document.body.removeChild(container);
@@ -105,8 +110,20 @@ export default function MyReportsPage() {
       const imgData = canvas.toDataURL('image/png');
       const imgProps = pdf.getImageProperties(imgData);
       const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      const pdfHeight = pdf.internal.pageSize.getHeight();
       
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight);
+      let heightLeft = imgHeight;
+      let position = 0;
+      
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
     }
     
     return pdf.output('blob');
@@ -282,7 +299,7 @@ export default function MyReportsPage() {
                 <TableRow>
                    <TableHead className="w-[50px]">
                     <Checkbox
-                      checked={selectedReports.length === reports.length}
+                      checked={selectedReports.length === reports.length && reports.length > 0}
                       onCheckedChange={handleSelectAll}
                       aria-label="Select all"
                     />
