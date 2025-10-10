@@ -437,15 +437,6 @@ export default function MyReportsPage() {
                           <Share2 className="mr-2 h-4 w-4" />
                           {isProcessing === report.id ? 'Sharing...' : 'Share'}
                       </Button>
-                      <Button 
-                          variant="destructive" 
-                          size="sm"
-                          onClick={() => handleDeleteRequest([report.id])}
-                          disabled={!!isProcessing}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -458,3 +449,5 @@ export default function MyReportsPage() {
     </>
   );
 }
+
+    
