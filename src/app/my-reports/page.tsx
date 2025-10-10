@@ -345,7 +345,7 @@ export default function MyReportsPage() {
                           variant="outline" 
                           size="sm"
                           onClick={() => handleShare(report)}
-                          disabled={isProcessing === report.id || isProcessing === 'bulk-download'}
+                          disabled={true}
                         >
                           <Share2 className="mr-2 h-4 w-4" />
                           {isProcessing === report.id ? 'Sharing...' : 'Share'}

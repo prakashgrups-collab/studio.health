@@ -180,7 +180,7 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
             )}
             Save as PDF
           </Button>
-          <Button variant="outline" onClick={handleShare} disabled={!!isProcessing}>
+          <Button variant="outline" onClick={handleShare} disabled={true}>
             {isProcessing === 'share' ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
