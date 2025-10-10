@@ -142,6 +142,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong> ${data.bmi.toFixed(1)}
    - **स्थिति:** ${bmiStatus}
+   - **आदर्श सीमा:** 18.5 - 24.9
    - **स्पष्टीकरण:** बॉडी मास इंडेक्स (बीएमआई) आपकी ऊंचाई के संबंध में आपके वजन का मूल्यांकन करता है। यह एक सामान्य संकेतक है कि आपका वजन स्वस्थ श्रेणी में है या नहीं। आपका "${bmiStatus}" स्तर बताता है कि आपको अपने वजन पर ध्यान देने की आवश्यकता हो सकती है, चाहे वह कम हो या अधिक, क्योंकि यह समग्र स्वास्थ्य को प्रभावित कर सकता है।
 </pre>
 </div>
@@ -149,13 +150,17 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**2. शारीरिक वसा प्रतिशत (Body Fat %):**</strong> ${data.bodyFatPercentage}%
    - **स्थिति:** ${bodyFatStatus}
+   - **आदर्श सीमा (पुरुष):** 8% - 20%
+   - **आदर्श सीमा (महिला):** 21% - 33%
    - **स्पष्टीकरण:** यह आपके शरीर के कुल वजन में से वसा के हिस्से को प्रतिशत में मापता है। ऊर्जा भंडारण, विटामिन अवशोषण और हार्मोन विनियमन के लिए शारीरिक वसा आवश्यक है। हालांकि, "${bodyFatStatus}" श्रेणी का मतलब है कि वसा का स्तर आदर्श सीमा से बाहर हो सकता है, जिससे स्वास्थ्य संबंधी समस्याएं हो सकती हैं।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**3. चमड़े के नीचे की वsa (Subcutaneous Fat):**</strong> ${data.subcutaneousFat}%
+<strong class="text-primary">**3. चमड़े के नीचे की वसा (Subcutaneous Fat):**</strong> ${data.subcutaneousFat}%
    - **स्थिति:** ${subcutaneousFatStatus}
+   - **आदर्श सीमा (पुरुष):** 8.6% - 16.7%
+   - **आदर्श सीमा (महिला):** 18.5% - 28.7%
    - **स्पष्टीकरण:** यह वसा त्वचा के ठीक नीचे पाया जाता है और शरीर के तापमान को नियंत्रित करने में मदद करता है। आपका "${subcutaneousFatStatus}" स्तर यह इंगित करता है कि क्या यह एक स्वस्थ सीमा के भीतर है।
 </pre>
 </div>
@@ -163,26 +168,30 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**4. आंत का वसा (Visceral Fat):**</strong> स्तर ${data.visceralFat}
    - **स्थिति:** ${visceralFatStatus}
-   - **स्पष्टीकरण:** यह वsa आपके पेट के अंगों, जैसे कि यकृत, अग्न्याशय और आंतों के आसपास जमा होता है। यह चयापचय सिंड्रोम, टाइप 2 मधुमेह और हृदय रोग जैसी गंभीर स्वास्थ्य स्थितियों के लिए एक महत्वपूर्ण जोखिम कारक है। आपका "${visceralFatStatus}" स्तर यह दर्शाता है कि आपको जीवनशैली में बदलाव पर विचार करने की आवश्यकता हो सकती है।
+   - **आदर्श सीमा:** 1 - 9 (स्वस्थ)
+   - **स्पष्टीकरण:** यह वसा आपके पेट के अंगों, जैसे कि यकृत, अग्न्याशय और आंतों के आसपास जमा होता है। यह चयापचय सिंड्रोम, टाइप 2 मधुमेह और हृदय रोग जैसी गंभीर स्वास्थ्य स्थितियों के लिए एक महत्वपूर्ण जोखिम कारक है। आपका "${visceralFatStatus}" स्तर यह दर्शाता है कि आपको जीवनशैली में बदलाव पर विचार करने की आवश्यकता हो सकती है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**5. कंकाल की मांसपेशी (Skeletal Muscle):**</strong> ${data.skeletalMusclePercentage}%
    - **स्थिति:** ${skeletalMuscleStatus}
+   - **आदर्श सीमा (पुरुष):** 33% - 40%
+   - **आदर्श सीमा (महिला):** 24% - 30%
    - **स्पष्टीकरण:** यह उन मांसपेशियों का प्रतिशत है जो आपकी हड्डियों से जुड़ी होती हैं और शरीर की गति, मुद्रा और शक्ति के लिए जिम्मेदार होती हैं। एक स्वस्थ कंकाल की मांसपेशी प्रतिशत चयापचय को बढ़ावा देता है और उम्र बढ़ने के साथ ताकत बनाए रखने में मदद करता है। आपका "${skeletalMuscleStatus}" स्तर आपकी वर्तमान मांसपेशियों की स्थिति को इंगित करता है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**6. शारीरिक आयु (Body Age):**</strong> ${data.bodyAge} वर्ष
+   - **आदर्श:** आपकी वास्तविक आयु (${data.age}) के बराबर या उससे कम।
    - **स्पष्टीकरण:** शारीरिक आयु आपके शरीर की चयापचय दर (BMR) और अन्य स्वास्थ्य संकेतकों के आधार पर एक गणना है। यह आपकी वास्तविक आयु की तुलना में आपके शरीर के समग्र स्वास्थ्य और फिटनेस का अनुमान लगाता है। यदि आपकी शारीरिक आयु आपकी वास्तविक आयु से अधिक है, तो यह संकेत हो सकता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**7. बेसल मेटाबोलिक रेट (BMR):**</strong> ${data.bmr} कैलोरी/दिन
-   - **स्पष्टीकरण:** बेसल मेटाबोलिक रेट (बीएमआर) वह ऊर्जा या कैलोरी की मात्रा है जो आपके शरीर को आराम की स्थिति में बुनियादी कार्यों (जैसे सांस लेना, रक्त परिसंचरण) को बनाए रखने के लिए चाहिए। यह जानना वजन प्रबंधन के लिए महत्वपूर्ण है, क्योंकि यह आपको यह समझने में मदद करता है कि आपको प्रतिदिन कितनी कैलोरी का सेवन करना चाहिए।
+   - **स्पष्टीकरण:** बेसल मेटाबोलिक रेट (बीएमआर) वह ऊर्जा या कैलोरी की मात्रा है जो आपके शरीर को आराम की स्थिति में बुनियादी कार्यों (जैसे सांस लेना, रक्त परिसंचरण) को बनाए रखने के लिए चाहिए। इसका कोई "आदर्श" मान नहीं है, क्योंकि यह उम्र, लिंग, वजन और मांसपेशियों पर निर्भर करता है। यह जानना वजन प्रबंधन के लिए महत्वपूर्ण है, क्योंकि यह आपको यह समझने में मदद करता है कि आपको प्रतिदिन कितनी कैलोरी का सेवन करना चाहिए।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">

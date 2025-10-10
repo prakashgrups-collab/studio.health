@@ -46,11 +46,13 @@ const generateHealthReportPrompt = ai.definePrompt({
   Analyze the following health data and generate a comprehensive health report in Hindi. The report should include:
 
   - Personal Information (Name, Age, Gender)
-  - BMI and Weight Status
-  - Analysis of Body Fat, Subcutaneous Fat, and Visceral Fat
-  - Body Age
-  - Skeletal Muscle
-  - Potential Health Risks (Diabetes, Heart Issues, etc.)
+  - For each of the following health indicators, include the user's value, their status (e.g., Normal, High), the ideal range, and a brief explanation.
+    - BMI and Weight Status
+    - Analysis of Body Fat, Subcutaneous Fat, and Visceral Fat
+    - Body Age
+    - Skeletal Muscle
+    - BMR
+  - Potential Health Risks (Diabetes, Heart Issues, etc.) based on the data.
   - Improvement Suggestions (Diet, Exercise, Lifestyle)
 
   Health Data:
@@ -67,7 +69,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   Body Age: {{{bodyAge}}}
   Skeletal Muscle: {{{skeletalMusclePercentage}}}%
 
-  Ensure the report is detailed, easy to understand, and provides actionable advice.  The final report must be in Hindi.
+  Ensure the report is detailed, easy to understand, and provides actionable advice. The final report must be in Hindi.
   `,
 });
 
