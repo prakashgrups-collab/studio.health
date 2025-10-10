@@ -54,14 +54,14 @@ const generateHealthReportPrompt = ai.definePrompt({
     1. A simple explanation in conversational Hindi of what the indicator is.
     2. The ideal range for that indicator. **The Ideal Range label and its value MUST be in English and the value wrapped in a colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**.
     3. The user's value and their status (e.g., Normal, High, Low) in conversational Hindi.
-    4. A detailed explanation of the potential health risks associated with their specific value in conversational Hindi.
+    4. A detailed explanation in conversational Hindi of the potential health risks associated with their specific value.
   - The indicators to analyze are:
     - BMI and Weight Status
     - Body Fat, Subcutaneous Fat, and Visceral Fat
     - Body Age
     - Skeletal Muscle
     - BMR
-  - A final section with simple Improvement Suggestions (diet, exercise, lifestyle changes).
+  - A final section titled "Overall Health Risk" that summarizes all the potential health risks identified in the report. Do NOT include improvement suggestions.
 
   Health Data:
   Name: {{{name}}}

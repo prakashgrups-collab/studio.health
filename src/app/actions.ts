@@ -78,7 +78,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const visceralFatStatus = getVisceralFatStatus(data.visceralFat);
     const skeletalMuscleStatus = getSkeletalMuscleStatus(data.skeletalMusclePercentage, data.gender);
 
-    const getHealthRisks = () => {
+    const getOverallHealthRisks = () => {
         const risks = [];
         if (data.bmi >= 25) {
             risks.push("- **ज़्यादा बीएमआई (High BMI):** आपका बीएमआई नॉर्मल से ज़्यादा है, जिससे टाइप 2 डायबिटीज़, दिल की बीमारी और हाई ब्लड प्रेशर का खतरा बढ़ सकता है।");
@@ -110,7 +110,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
         }
 
         if (risks.length === 0) {
-            return "आपकी रिपोर्ट के हिसाब से, सेहत से जुड़ा कोई बड़ा खतरा नहीं दिख रहा है। यह बहुत अच्छी बात है! फिर भी, एक हेल्दी लाइफ़स्टाइल बनाए रखें और समय-समय पर अपनी सेहत की जाँच कराते रहें ताकि भविष्य में कोई परेशानी न हो।";
+            return "आपकी रिपोर्ट के हिसाब से, सेहत से जुड़ा कोई बड़ा खतरा नहीं दिख रहा है। यह बहुत अच्छी बात है! एक हेल्दी लाइफ़स्टाइल बनाए रखें और समय-समय पर अपनी सेहत की जाँच कराते रहें ताकि भविष्य में कोई परेशानी न हो।";
         }
 
         return "आपकी रिपोर्ट के आधार पर, सेहत से जुड़े इन खतरों पर ध्यान देने की ज़रूरत है:\n\n" + risks.join("\n\n");
@@ -234,11 +234,9 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">सुधार के लिए सुझाव</strong>
+<strong class="text-primary">Overall Health Risk</strong>
 
-- **खान-पान:** अपनी डाइट में ज़्यादा फल, सब्ज़ियां और सलाद शामिल करें। तली हुई और मीठी चीज़ें कम खाएं।
-- **एक्सरसाइज़:** रोज़ कम से कम 30 मिनट टहलें या कोई हल्की-फुल्की एक्सरसाइज़ करें।
-- **लाइफ़स्टाइल:** पर्याप्त नींद लें (7-8 घंटे) और तनाव कम करने की कोशिश करें।
+${getOverallHealthRisks()}
 </pre>
 </div>
 `;
