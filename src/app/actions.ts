@@ -126,7 +126,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 
     const getBodyFatRisk = () => {
         if ((data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33)) return "शरीर में फैट की अधिक मात्रा, खासकर अगर यह आपके पेट के आस-पास जमा हो, तो यह दिल की बीमारियों, स्ट्रोक और कुछ प्रकार के कैंसर का खतरा बढ़ा सकती है। यह आपके हॉर्मोन्स को भी असंतुलित कर सकता है।";
-        if ((data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21)) return "बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। शरीर को ऊर्जा, विटामिन सोखने और हॉर्मोन बनाने के लिए कुछ फैट की ज़रूरत ہوتی है। इसकी कमी से हॉर्मोनल गड़बड़ी, हर समय थकान और शरीर का तापमान कंट्रोल न कर पाने जैसी समस्याएँ हो सकती हैं।";
+        if ((data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21)) return "बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। शरीर को ऊर्जा, विटामिन सोखने और हॉर्मोन बनाने के लिए कुछ फैट की ज़रूरत होती है। इसकी कमी से हॉर्मोनल गड़बड़ी, हर समय थकान और शरीर का तापमान कंट्रोल न कर पाने जैसी समस्याएँ हो सकती हैं।";
         return "आपका बॉडी फैट स्वस्थ सीमा में है। यह दिखाता है कि आपके शरीर में ऊर्जा का संतुलन सही है।";
     }
     
