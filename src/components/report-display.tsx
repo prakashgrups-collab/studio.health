@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useRef, Fragment } from 'react';
+import { useRef } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import {
@@ -30,66 +30,58 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
     if (!input) {
       throw new Error('Report content not found.');
     }
+
+    // Clone the node to modify styles without affecting the displayed content
+    const clone = input.cloneNode(true) as HTMLDivElement;
+    clone.style.position = 'absolute';
+    clone.style.left = '-9999px';
+    clone.style.width = '800px'; // A fixed width for consistent PDF layout
+    clone.style.padding = '20px';
+    clone.style.backgroundColor = 'white';
+    document.body.appendChild(clone);
     
+    // Ensure all text is black for the PDF
+    clone.querySelectorAll('*').forEach((el: any) => {
+        el.style.color = 'black';
+        // Specifically handle the green primary color for headings
+        if (el.classList.contains('text-primary')) {
+            el.style.color = '#16a34a'; // A standard green
+        }
+    });
+    
+    const canvas = await html2canvas(clone, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff'
+    });
+    
+    // Clean up the cloned node
+    document.body.removeChild(clone);
+
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    
-    const reportSections = Array.from(input.querySelectorAll('.report-section')) as HTMLElement[];
 
-    for (let i = 0; i < reportSections.length; i += 2) {
-        const container = document.createElement('div');
-        container.style.width = `${input.offsetWidth}px`;
-        
-        const section1 = reportSections[i].cloneNode(true) as HTMLElement;
-        container.appendChild(section1);
+    const imgData = canvas.toDataURL('image/png');
+    const imgProps = pdf.getImageProperties(imgData);
+    const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
-        if (i + 1 < reportSections.length) {
-            const section2 = reportSections[i + 1].cloneNode(true) as HTMLElement;
-            container.appendChild(section2);
-        }
-        
-        document.body.appendChild(container);
-        
-        container.style.backgroundColor = 'white';
-        container.style.color = 'black';
-        container.querySelectorAll('*').forEach((el: any) => {
-            el.style.color = 'black';
-        });
-         container.querySelectorAll('.text-primary').forEach((el: any) => {
-            el.style.color = '#16a34a';
-        });
+    let heightLeft = imgHeight;
+    let position = 0;
 
-        const canvas = await html2canvas(container, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: '#ffffff',
-        });
-        
-        document.body.removeChild(container);
-        
-        const imgData = canvas.toDataURL('image/png');
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = imgWidth / imgHeight;
+    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+    heightLeft -= pdfHeight;
 
-        let widthInPdf = pdfWidth - 20;
-        let heightInPdf = widthInPdf / ratio;
-        
-        if (i > 0) {
-            pdf.addPage();
-        }
-        
-        if (heightInPdf > pdfHeight - 20) {
-            heightInPdf = pdfHeight - 20;
-        }
-
-        const y = (pdfHeight - heightInPdf) / 2;
-
-        pdf.addImage(imgData, 'PNG', 10, y > 10 ? y : 10, widthInPdf, heightInPdf);
+    while (heightLeft > 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+      heightLeft -= pdfHeight;
     }
+
     return pdf;
   };
+
 
   const handleSavePdf = async () => {
     try {
@@ -139,75 +131,6 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
     }
   };
   
-  const renderReportContent = () => {
-    const mainHeaderMatch = report.report.match(/<H>================================<\/H>[\s\S]*?<H>--------------------------------<\/H>/);
-    const mainHeader = mainHeaderMatch ? mainHeaderMatch[0] : '';
-    
-    const restOfReport = mainHeaderMatch ? report.report.substring(mainHeaderMatch[0].length) : report.report;
-    const sections = restOfReport.split('<H>---').filter(s => s.trim() !== '');
-    
-    const renderStyledPart = (section: string) => {
-        const parts = section.split(/(<H>|<\/H>|<div.*?>|<\/div>)/g);
-        let isDiv = false;
-        let divStyle: React.CSSProperties = {};
-
-        return (
-             <pre className="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-                {parts.map((part, index) => {
-                        if (part.startsWith('<div')) {
-                        isDiv = true;
-                        const styleMatch = part.match(/style="([^"]*)"/);
-                        const style: React.CSSProperties = {};
-                        if (styleMatch) {
-                            styleMatch[1].split(';').forEach(s => {
-                                const [key, value] = s.split(':');
-                                if (key && value) {
-                                    (style as any)[key.trim().replace(/-([a-z])/g, g => g[1].toUpperCase())] = value.trim();
-                                }
-                            });
-                        }
-                        divStyle = style;
-                        return null;
-                    }
-                    if (part === '</div>') {
-                        isDiv = false;
-                        divStyle = {};
-                        return null;
-                    }
-                    if (isDiv) {
-                        const content = part.replace(/<\/?b>/g, '').replace(/<\/?strong>/g, '');
-                        return <div key={index} style={divStyle}><strong>{content}</strong></div>
-                    }
-
-                    if (part === '<H>') {
-                        return null;
-                    }
-                    if (part === '</H>') {
-                        return null;
-                    }
-                    if (index > 0 && parts[index - 1] === '<H>') {
-                        return <strong key={index} className="text-primary">{part}</strong>;
-                    }
-                    return <Fragment key={index}>{part}</Fragment>;
-                })}
-            </pre>
-        );
-    };
-
-    return (
-        <>
-            <div className="report-section mb-4 p-4 bg-muted/30 rounded-lg">
-                {renderStyledPart(mainHeader)}
-            </div>
-            {sections.map((section, index) => (
-                 <div key={index} className="report-section mb-4 p-4 bg-muted/30 rounded-lg">
-                    {renderStyledPart(section)}
-                 </div>
-            ))}
-        </>
-    );
-  };
-
   return (
     <Card>
       <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
@@ -229,10 +152,10 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
         </div>
       </CardHeader>
       <CardContent>
-        <div ref={reportContentRef} className="prose dark:prose-invert max-w-none">
-            {renderReportContent()}
-        </div>
+        <div ref={reportContentRef} className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: report.report }} />
       </CardContent>
     </Card>
   );
 }
+
+    
