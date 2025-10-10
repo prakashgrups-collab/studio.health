@@ -116,6 +116,10 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      toast({
+        title: 'Download Started',
+        description: 'Your report is being downloaded.',
+      });
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({

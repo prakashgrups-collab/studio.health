@@ -164,7 +164,7 @@ export default function MyReportsPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      toast({ title: 'Success', description: 'Report downloaded.' });
+      toast({ title: 'Download Started', description: `Downloading report for ${report.patientName}.` });
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast({
@@ -243,7 +243,7 @@ export default function MyReportsPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      toast({ title: 'Success', description: `${selectedReports.length} reports downloaded.` });
+      toast({ title: 'Download Started', description: `Downloading ${selectedReports.length} reports as a zip file.` });
 
     } catch (error) {
        console.error("Error generating zip:", error);
