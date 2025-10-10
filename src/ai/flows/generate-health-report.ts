@@ -41,7 +41,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   name: 'generateHealthReportPrompt',
   input: {schema: HealthReportInputSchema},
   output: {schema: HealthReportOutputSchema},
-  prompt: `You are an AI health assistant. Your task is to generate a health report based on the data provided.
+  prompt: `You are an AI health assistant. Your task is to generate a detailed health report based on the data provided.
 
   **Crucially, the entire report must be in simple, conversational Hindi (bolchal wali bhasha), as if you are a friendly health advisor talking to a friend. Avoid formal and technical Hindi words.**
 
@@ -77,7 +77,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   Body Age: {{{bodyAge}}}
   Skeletal Muscle: {{{skeletalMusclePercentage}}}%
 
-  Make sure the report is detailed, easy to understand, and gives practical advice in a friendly tone.
+  Make sure the report is very detailed, easy to understand, and gives practical advice in a friendly tone.
   `,
 });
 
