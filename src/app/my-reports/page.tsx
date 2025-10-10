@@ -2,14 +2,24 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useFirebase, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { useFirebase, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Eye, FolderClock, AlertCircle, Download, Share2, Package, Loader2, Search } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Eye, FolderClock, AlertCircle, Download, Share2, Package, Loader2, Search, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -36,6 +46,8 @@ export default function MyReportsPage() {
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
   const [selectedReports, setSelectedReports] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [reportsToDelete, setReportsToDelete] = useState<string[]>([]);
 
 
   const reportsQuery = useMemoFirebase(() => {
@@ -246,24 +258,75 @@ export default function MyReportsPage() {
     }
   };
 
+  const handleDeleteRequest = (reportIds: string[]) => {
+    setReportsToDelete(reportIds);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!user || !firestore || reportsToDelete.length === 0) return;
+
+    reportsToDelete.forEach(reportId => {
+      const reportRef = doc(firestore, `users/${user.uid}/healthReports`, reportId);
+      deleteDocumentNonBlocking(reportRef);
+    });
+
+    toast({
+      title: `${reportsToDelete.length} report(s) deleted.`,
+      description: 'The selected reports have been removed.',
+    });
+
+    // Reset states
+    setIsDeleteDialogOpen(false);
+    setSelectedReports(prev => prev.filter(id => !reportsToDelete.includes(id)));
+    setReportsToDelete([]);
+  };
+
 
   return (
+    <>
+    <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. This will permanently delete{' '}
+            {reportsToDelete.length} report(s).
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleConfirmDelete} className="bg-destructive hover:bg-destructive/90">
+            Yes, delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <FolderClock className="w-8 h-8" />
           My Saved Reports
         </h1>
-         {selectedReports.length > 0 && (
-          <Button onClick={handleBulkDownload} disabled={isProcessing === 'bulk-download'}>
-            {isProcessing === 'bulk-download' ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-                <Package className="mr-2 h-4 w-4" />
+        <div className="flex gap-2">
+            {selectedReports.length > 0 && (
+              <>
+              <Button onClick={handleBulkDownload} disabled={!!isProcessing}>
+                {isProcessing === 'bulk-download' ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Package className="mr-2 h-4 w-4" />
+                )}
+                Download ({selectedReports.length})
+              </Button>
+               <Button variant="destructive" onClick={() => handleDeleteRequest(selectedReports)} disabled={!!isProcessing}>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete ({selectedReports.length})
+                </Button>
+              </>
             )}
-            Download Selected ({selectedReports.length})
-          </Button>
-        )}
+        </div>
       </div>
       <p className="text-muted-foreground">
         Here are all the health reports you have generated and saved.
@@ -374,6 +437,15 @@ export default function MyReportsPage() {
                           <Share2 className="mr-2 h-4 w-4" />
                           {isProcessing === report.id ? 'Sharing...' : 'Share'}
                       </Button>
+                      <Button 
+                          variant="destructive" 
+                          size="sm"
+                          onClick={() => handleDeleteRequest([report.id])}
+                          disabled={!!isProcessing}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -383,5 +455,6 @@ export default function MyReportsPage() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }
