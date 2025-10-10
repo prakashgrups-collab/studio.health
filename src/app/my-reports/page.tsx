@@ -69,7 +69,7 @@ export default function MyReportsPage() {
   
     const sections = Array.from(tempDiv.querySelectorAll('.report-section'));
   
-    for (let i = 0; i < sections.length; i += 2) {
+    for (let i = 0; i < sections.length; i += 3) {
       if (i > 0) {
         pdf.addPage();
       }
@@ -81,7 +81,7 @@ export default function MyReportsPage() {
       container.style.backgroundColor = 'white';
       container.style.fontFamily = "'PT Sans', sans-serif";
       
-      const chunk = sections.slice(i, i + 2);
+      const chunk = sections.slice(i, i + 3);
       chunk.forEach(section => container.appendChild(section.cloneNode(true)));
       
       document.body.appendChild(container);

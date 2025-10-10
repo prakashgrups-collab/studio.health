@@ -39,7 +39,7 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
     // Find all section elements to process them
     const sections = Array.from(tempDiv.querySelectorAll('.report-section'));
   
-    for (let i = 0; i < sections.length; i += 2) {
+    for (let i = 0; i < sections.length; i += 3) {
       if (i > 0) {
         pdf.addPage();
       }
@@ -52,8 +52,8 @@ export function ReportDisplay({ report, name }: ReportDisplayProps) {
       container.style.backgroundColor = 'white';
       container.style.fontFamily = "'PT Sans', sans-serif";
 
-      // Take two sections at a time
-      const chunk = sections.slice(i, i + 2);
+      // Take three sections at a time
+      const chunk = sections.slice(i, i + 3);
       chunk.forEach(section => container.appendChild(section.cloneNode(true)));
       
       document.body.appendChild(container);
