@@ -29,7 +29,7 @@ const HealthReportInputSchema = z.object({
 export type HealthReportInput = z.infer<typeof HealthReportInputSchema>;
 
 const HealthReportOutputSchema = z.object({
-  report: z.string().describe('Comprehensive health report in Hindi'),
+  report: z.string().describe('Comprehensive health report in conversational Hindi'),
 });
 export type HealthReportOutput = z.infer<typeof HealthReportOutputSchema>;
 
@@ -41,19 +41,26 @@ const generateHealthReportPrompt = ai.definePrompt({
   name: 'generateHealthReportPrompt',
   input: {schema: HealthReportInputSchema},
   output: {schema: HealthReportOutputSchema},
-  prompt: `You are an AI health assistant that generates health reports in Hindi.
+  prompt: `You are an AI health assistant. Your task is to generate a health report based on the data provided.
 
-  Analyze the following health data and generate a comprehensive health report in Hindi. The report should include:
+  **Crucially, the entire report must be in simple, conversational Hindi (bolchal wali bhasha), as if you are a friendly health advisor talking to a friend. Avoid formal and technical Hindi words.**
 
-  - Personal Information (Name, Age, Gender)
-  - For each of the following health indicators, include the user's value, their status (e.g., Normal, High), the ideal range, and a brief explanation.
+  The report should analyze the following health data and include:
+  
+  - Personal Information (Name, Age, Gender).
+  - For each health indicator below, provide:
+    - The user's value.
+    - Their status (e.g., Normal, High, Low).
+    - The ideal range for that indicator.
+    - A simple explanation in conversational Hindi.
+  - The indicators to analyze are:
     - BMI and Weight Status
-    - Analysis of Body Fat, Subcutaneous Fat, and Visceral Fat
+    - Body Fat, Subcutaneous Fat, and Visceral Fat
     - Body Age
     - Skeletal Muscle
     - BMR
-  - Potential Health Risks (Diabetes, Heart Issues, etc.) based on the data.
-  - Improvement Suggestions (Diet, Exercise, Lifestyle)
+  - A section on Potential Health Risks (like diabetes, heart issues) based on the data.
+  - A section with simple Improvement Suggestions (diet, exercise, lifestyle changes).
 
   Health Data:
   Name: {{{name}}}
@@ -69,7 +76,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   Body Age: {{{bodyAge}}}
   Skeletal Muscle: {{{skeletalMusclePercentage}}}%
 
-  Ensure the report is detailed, easy to understand, and provides actionable advice. The final report must be in Hindi.
+  Make sure the report is detailed, easy to understand, and gives practical advice in a friendly tone.
   `,
 });
 
@@ -99,3 +106,4 @@ const generateHealthReportFlow = ai.defineFlow(
     return output!;
   }
 );
+

@@ -81,39 +81,39 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const getHealthRisks = () => {
         const risks = [];
         if (data.bmi >= 25) {
-            risks.push("- **उच्च बीएमआई (High BMI):** आपका बीएमआई सामान्य से अधिक है, जो टाइप 2 मधुमेह, हृदय रोग और उच्च रक्तचाप जैसी स्थितियों के लिए एक जोखिम कारक है।");
+            risks.push("- **ज़्यादा बीएमआई (High BMI):** आपका बीएमआई नॉर्मल से ज़्यादा है, जिससे टाइप 2 डायबिटीज़, दिल की बीमारी और हाई ब्लड प्रेशर का खतरा बढ़ सकता है।");
         }
         if (data.bmi < 18.5) {
-            risks.push("- **कम बीएमआई (Low BMI):** आपका बीएमआई सामान्य से कम है, जो कमजोर प्रतिरक्षा प्रणाली, ऑस्टियोपोरोसिस और पोषक तत्वों की कमी का संकेत हो सकता है।");
+            risks.push("- **कम बीएमआई (Low BMI):** आपका बीएमआई नॉर्मल से कम है, जो कमज़ोर इम्युनिटी, हड्डियों की कमज़ोरी और पोषक तत्वों की कमी का संकेत हो सकता है।");
         }
 
         if ( (data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33) ) {
-            risks.push("- **उच्च शारीरिक वसा (High Body Fat):** अतिरिक्त शारीरिक वसा, विशेष रूप से पेट के आसपास, हृदय संबंधी समस्याओं और चयापचय संबंधी विकारों का खतरा बढ़ा सकता है।");
+            risks.push("- **ज़्यादा बॉडी फैट (High Body Fat):** शरीर में ज़्यादा फैट, खासकर पेट के आस-पास, दिल की बीमारियों का खतरा बढ़ा सकता है।");
         }
         if ( (data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21) ) {
-            risks.push("- **कम शारीरिक वसा (Low Body Fat):** बहुत कम शारीरिक वसा भी स्वास्थ्य के लिए हानिकारक हो सकता है, जिससे हार्मोनल असंतुलन, विटामिन की कमी और ऊर्जा की कमी हो सकती है।");
+            risks.push("- **कम बॉडी फैट (Low Body Fat):** बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। इससे हॉर्मोनल गड़बड़ी और एनर्जी की कमी हो सकती है।");
         }
         
         if (data.visceralFat >= 10) {
-            risks.push("- **उच्च आंत का वसा (High Visceral Fat):** यह आपके अंगों के आसपास का वसा है और इसका उच्च स्तर हृदय रोग, स्ट्रोक और कुछ प्रकार के कैंसर के लिए एक गंभीर जोखिम है।");
+            risks.push("- **ज़्यादा आंत का फैट (High Visceral Fat):** यह आपके अंदरूनी अंगों के पास का फैट है। इसका ज़्यादा होना दिल की बीमारी और स्ट्रोक जैसी गंभीर समस्याओं का बड़ा कारण बन सकता है।");
         }
 
         if ( (data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24) ) {
-            risks.push("- **कम कंकाल की मांसपेशी (Low Skeletal Muscle):** मांसपेशियों का कम प्रतिशत चयापचय को धीमा कर सकता है और उम्र के साथ ताकत और गतिशीलता में कमी ला सकता है।");
+            risks.push("- **कम मांसपेशियां (Low Skeletal Muscle):** मांसपेशियों का कम होना मेटाबॉलिज़्म को धीमा कर सकता है और उम्र के साथ ताकत में कमी ला सकता है।");
         }
         if ( (data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30) ) {
-            risks.push("- **उच्च कंकाल की मांसपेशी (High Skeletal Muscle):** जबकि स्वस्थ मांसपेशियां महत्वपूर्ण हैं, अत्यधिक उच्च स्तर भी शरीर पर तनाव का संकेत दे सकता है, खासकर अगर यह उचित पोषण और आराम के साथ संतुलित न हो।");
+            risks.push("- **ज़्यादा मांसपेशियां (High Skeletal Muscle):** अच्छी मांसपेशियां ज़रूरी हैं, लेकिन बहुत ज़्यादा होना भी शरीर पर तनाव का संकेत हो सकता है, खासकर अगर सही खान-पान और आराम न मिले।");
         }
         
         if (data.bodyAge > data.age) {
-            risks.push(`- **शारीरिक आयु (Body Age):** आपकी शारीरिक आयु (${data.bodyAge}) आपकी वास्तविक आयु (${data.age}) से अधिक है, जो यह दर्शाता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।`);
+            risks.push(`- **बॉडी ऐज (Body Age):** आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से ज़्यादा है। इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा बना रही है।`);
         }
 
         if (risks.length === 0) {
-            return "आपकी रिपोर्ट के आधार पर, कोई महत्वपूर्ण तत्काल स्वास्थ्य जोखिम नहीं पाए गए हैं। यह एक उत्कृष्ट संकेत है! हालांकि, एक स्वस्थ जीवन शैली बनाए रखना और भविष्य में किसी भी संभावित जोखिम को रोकने के लिए नियमित रूप से अपने स्वास्थ्य की निगरानी करना महत्वपूर्ण है।";
+            return "आपकी रिपोर्ट के हिसाब से, सेहत से जुड़ा कोई बड़ा खतरा नहीं दिख रहा है। यह बहुत अच्छी बात है! फिर भी, एक हेल्दी लाइफ़स्टाइल बनाए रखें और समय-समय पर अपनी सेहत की जाँच कराते रहें ताकि भविष्य में कोई परेशानी न हो।";
         }
 
-        return "आपकी रिपोर्ट के आधार पर, निम्नलिखित संभावित स्वास्थ्य जोखिमों पर ध्यान देने की आवश्यकता है:\n\n" + risks.join("\n\n");
+        return "आपकी रिपोर्ट के आधार पर, सेहत से जुड़े इन खतरों पर ध्यान देने की ज़रूरत है:\n\n" + risks.join("\n\n");
     }
 
     const reportDate = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -122,81 +122,81 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">================================</strong>
-<strong class="text-primary">**व्यक्तिगत स्वास्थ्य रिपोर्ट**</strong>
+<strong class="text-primary">**आपकी हेल्थ रिपोर्ट**</strong>
 <strong class="text-primary">================================</strong>
 
 <div style="text-align: right; margin-bottom: 1rem;"><strong>**तारीख:** ${reportDate}</strong></div>
 
 **नाम:** ${data.name}
-**आयु:** ${data.age} वर्ष
+**उम्र:** ${data.age} साल
 **लिंग:** ${data.gender}
-**ऊंचाई:** ${data.height} सेमी
+**लंबाई:** ${data.height} सेमी
 **वजन:** ${data.weight} किग्रा
 
 <strong class="text-primary">--------------------------------</strong>
-<strong class="text-primary">**मुख्य स्वास्थ्य संकेतक**</strong>
+<strong class="text-primary">**आपकी सेहत के मुख्य संकेत**</strong>
 <strong class="text-primary">--------------------------------</strong>
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong> ${data.bmi.toFixed(1)}
-   - **स्थिति:** ${bmiStatus}
-   - **आदर्श सीमा:** 18.5 - 24.9
-   - **स्पष्टीकरण:** बॉडी मास इंडेक्स (बीएमआई) आपकी ऊंचाई के संबंध में आपके वजन का मूल्यांकन करता है। यह एक सामान्य संकेतक है कि आपका वजन स्वस्थ श्रेणी में है या नहीं। आपका "${bmiStatus}" स्तर बताता है कि आपको अपने वजन पर ध्यान देने की आवश्यकता हो सकती है, चाहे वह कम हो या अधिक, क्योंकि यह समग्र स्वास्थ्य को प्रभावित कर सकता है।
+   - **आपकी स्थिति:** ${bmiStatus}
+   - **कितना होना चाहिए:** 18.5 - 24.9
+   - **इसका मतलब है:** BMI आपकी लंबाई के हिसाब से आपके वजन को मापता है। यह बताता है कि आपका वजन हेल्दी है या नहीं। आपका "${bmiStatus}" लेवल यह दिखाता है कि आपको अपने वजन पर ध्यान देने की ज़रूरत हो सकती है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**2. शारीरिक वसा प्रतिशत (Body Fat %):**</strong> ${data.bodyFatPercentage}%
-   - **स्थिति:** ${bodyFatStatus}
-   - **आदर्श सीमा (पुरुष):** 8% - 20%
-   - **आदर्श सीमा (महिला):** 21% - 33%
-   - **स्पष्टीकरण:** यह आपके शरीर के कुल वजन में से वसा के हिस्से को प्रतिशत में मापता है। ऊर्जा भंडारण, विटामिन अवशोषण और हार्मोन विनियमन के लिए शारीरिक वसा आवश्यक है। हालांकि, "${bodyFatStatus}" श्रेणी का मतलब है कि वसा का स्तर आदर्श सीमा से बाहर हो सकता है, जिससे स्वास्थ्य संबंधी समस्याएं हो सकती हैं।
+<strong class="text-primary">**2. बॉडी फैट (Body Fat %):**</strong> ${data.bodyFatPercentage}%
+   - **आपकी स्थिति:** ${bodyFatStatus}
+   - **कितना होना चाहिए (पुरुष):** 8% - 20%
+   - **कितना होना चाहिए (महिला):** 21% - 33%
+   - **इसका मतलब है:** यह आपके शरीर के कुल वजन में फैट (चर्बी) का हिस्सा बताता है। शरीर के लिए फैट ज़रूरी है, लेकिन इसका ज़्यादा या कम होना सेहत के लिए ठीक नहीं है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**3. चमड़े के नीचे की वसा (Subcutaneous Fat):**</strong> ${data.subcutaneousFat}%
-   - **स्थिति:** ${subcutaneousFatStatus}
-   - **आदर्श सीमा (पुरुष):** 8.6% - 16.7%
-   - **आदर्श सीमा (महिला):** 18.5% - 28.7%
-   - **स्पष्टीकरण:** यह वसा त्वचा के ठीक नीचे पाया जाता है और शरीर के तापमान को नियंत्रित करने में मदद करता है। आपका "${subcutaneousFatStatus}" स्तर यह इंगित करता है कि क्या यह एक स्वस्थ सीमा के भीतर है।
+<strong class="text-primary">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong> ${data.subcutaneousFat}%
+   - **आपकी स्थिति:** ${subcutaneousFatStatus}
+   - **कितना होना चाहिए (पुरुष):** 8.6% - 16.7%
+   - **कितना होना चाहिए (महिला):** 18.5% - 28.7%
+   - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है। आपका "${subcutaneousFatStatus}" लेवल बताता है कि यह हेल्दी रेंज में है या नहीं।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**4. आंत का वसा (Visceral Fat):**</strong> स्तर ${data.visceralFat}
-   - **स्थिति:** ${visceralFatStatus}
-   - **आदर्श सीमा:** 1 - 9 (स्वस्थ)
-   - **स्पष्टीकरण:** यह वसा आपके पेट के अंगों, जैसे कि यकृत, अग्न्याशय और आंतों के आसपास जमा होता है। यह चयापचय सिंड्रोम, टाइप 2 मधुमेह और हृदय रोग जैसी गंभीर स्वास्थ्य स्थितियों के लिए एक महत्वपूर्ण जोखिम कारक है। आपका "${visceralFatStatus}" स्तर यह दर्शाता है कि आपको जीवनशैली में बदलाव पर विचार करने की आवश्यकता हो सकती है।
+<strong class="text-primary">**4. आंत का फैट (Visceral Fat):**</strong> लेवल ${data.visceralFat}
+   - **आपकी स्थिति:** ${visceralFatStatus}
+   - **कितना होना चाहिए:** 1 - 9 (स्वस्थ)
+   - **इसका मतलब है:** यह फैट पेट में आपके अंगों (जैसे लिवर, किडनी) के आसपास जमा होता है। इसका ज़्यादा होना डायबिटीज़ और दिल की बीमारियों जैसी गंभीर समस्याओं का खतरा बढ़ाता है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**5. कंकाल की मांसपेशी (Skeletal Muscle):**</strong> ${data.skeletalMusclePercentage}%
-   - **स्थिति:** ${skeletalMuscleStatus}
-   - **आदर्श सीमा (पुरुष):** 33% - 40%
-   - **आदर्श सीमा (महिला):** 24% - 30%
-   - **स्पष्टीकरण:** यह उन मांसपेशियों का प्रतिशत है जो आपकी हड्डियों से जुड़ी होती हैं और शरीर की गति, मुद्रा और शक्ति के लिए जिम्मेदार होती हैं। एक स्वस्थ कंकाल की मांसपेशी प्रतिशत चयापचय को बढ़ावा देता है और उम्र बढ़ने के साथ ताकत बनाए रखने में मदद करता है। आपका "${skeletalMuscleStatus}" स्तर आपकी वर्तमान मांसपेशियों की स्थिति को इंगित करता है।
+<strong class="text-primary">**5. मांसपेशियां (Skeletal Muscle):**</strong> ${data.skeletalMusclePercentage}%
+   - **आपकी स्थिति:** ${skeletalMuscleStatus}
+   - **कितनी होनी चाहिए (पुरुष):** 33% - 40%
+   - **कितनी होनी चाहिए (महिला):** 24% - 30%
+   - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं। अच्छी मात्रा में मांसपेशियां होने से मेटाबॉलिज़्म तेज़ होता है और शरीर में ताकत बनी रहती है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**6. शारीरिक आयु (Body Age):**</strong> ${data.bodyAge} वर्ष
-   - **आदर्श:** आपकी वास्तविक आयु (${data.age}) के बराबर या उससे कम।
-   - **स्पष्टीकरण:** शारीरिक आयु आपके शरीर की चयापचय दर (BMR) और अन्य स्वास्थ्य संकेतकों के आधार पर एक गणना है। यह आपकी वास्तविक आयु की तुलना में आपके शरीर के समग्र स्वास्थ्य और फिटनेस का अनुमान लगाता है। यदि आपकी शारीरिक आयु आपकी वास्तविक आयु से अधिक है, तो यह संकेत हो सकता है कि आपकी जीवनशैली आपके शरीर को तेजी से बूढ़ा कर रही है।
+<strong class="text-primary">**6. बॉडी ऐज (Body Age):**</strong> ${data.bodyAge} साल
+   - **कितनी होनी चाहिए:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
+   - **इसका मतलब है:** बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म के आधार पर आपकी सेहत का अंदाज़ा लगाती है। अगर आपकी बॉडी ऐज आपकी असली उम्र से ज़्यादा है, तो इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा कर रही है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**7. बेसल मेटाबोलिक रेट (BMR):**</strong> ${data.bmr} कैलोरी/दिन
-   - **स्पष्टीकरण:** बेसल मेटाबोलिक रेट (बीएमआर) वह ऊर्जा या कैलोरी की मात्रा है जो आपके शरीर को आराम की स्थिति में बुनियादी कार्यों (जैसे सांस लेना, रक्त परिसंचरण) को बनाए रखने के लिए चाहिए। इसका कोई "आदर्श" मान नहीं है, क्योंकि यह उम्र, लिंग, वजन और मांसपेशियों पर निर्भर करता है। यह जानना वजन प्रबंधन के लिए महत्वपूर्ण है, क्योंकि यह आपको यह समझने में मदद करता है कि आपको प्रतिदिन कितनी कैलोरी का सेवन करना चाहिए।
+   - **इसका मतलब है:** BMR वो कैलोरी है जो आपका शरीर आराम करते समय (जैसे सांस लेना, दिल का धड़कना) इस्तेमाल करता है। यह जानने से आपको यह समझने में मदद मिलती है कि आपको दिन में कितनी कैलोरी खानी चाहिए।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">समग्र स्वास्थ्य जोखिम</strong>
+<strong class="text-primary">सेहत से जुड़े खतरे</strong>
 
 ${getHealthRisks()}
 </pre>
@@ -235,3 +235,4 @@ export async function handleGenerateReport(
 }
 
     
+
