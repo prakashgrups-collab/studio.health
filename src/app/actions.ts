@@ -81,32 +81,32 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const getOverallHealthRisks = () => {
         const risks = [];
         if (data.bmi >= 25) {
-            risks.push("- **ज़्यादा बीएमआई (High BMI):** आपका बीएमआई नॉर्मल से ज़्यादा है, जिससे टाइप 2 डायबिटीज़, दिल की बीमारी और हाई ब्लड प्रेशर का खतरा बढ़ सकता है।");
+            risks.push("- **ज़्यादा बीएमआई (High BMI):** आपका बढ़ा हुआ बीएमआई टाइप 2 डायबिटीज़, दिल की बीमारी, और हाई ब्लड प्रेशर जैसी समस्याओं का खतरा बढ़ा सकता है। शरीर पर अतिरिक्त वजन आपके दिल और जोड़ों पर दबाव डालता है।");
         }
         if (data.bmi < 18.5) {
-            risks.push("- **कम बीएमआई (Low BMI):** आपका बीएमआई नॉर्मल से कम है, जो कमज़ोर इम्युनिटी, हड्डियों की कमज़ोरी और पोषक तत्वों की कमी का संकेत हो सकता है।");
+            risks.push("- **कम बीएमआई (Low BMI):** आपका कम बीएमआई कमज़ोर इम्युनिटी, हड्डियों के पतले होने (ऑस्टियोपोरोसिस), और ज़रूरी पोषक तत्वों की कमी का संकेत हो सकता है, जिससे आप जल्दी बीमार पड़ सकते हैं।");
         }
 
         if ( (data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33) ) {
-            risks.push("- **ज़्यादा बॉडी फैट (High Body Fat):** शरीर में ज़्यादा फैट, खासकर पेट के आस-पास, दिल की बीमारियों का खतरा बढ़ा सकता है।");
+            risks.push("- **ज़्यादा बॉडी फैट (High Body Fat):** शरीर में फैट की अधिक मात्रा, खासकर अगर यह आपके पेट के आस-पास जमा हो, तो यह दिल की बीमारियों, स्ट्रोक और कुछ प्रकार के कैंसर का खतरा बढ़ा सकती है।");
         }
-        if ( (data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21) ) {
-            risks.push("- **कम बॉडी फैट (Low Body Fat):** बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। इससे हॉर्मोनल गड़बड़ी और एनर्जी की कमी हो सकती है।");
+         if ( (data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21) ) {
+            risks.push("- **कम बॉडी फैट (Low Body Fat):** शरीर में फैट का बहुत कम होना भी हानिकारक है। यह हॉर्मोनल असंतुलन, ऊर्जा की कमी और विटामिन को सोखने में समस्या पैदा कर सकता है।");
         }
         
         if (data.visceralFat >= 10) {
-            risks.push("- **ज़्यादा आंत का फैट (High Visceral Fat):** यह आपके अंदरूनी अंगों के पास का फैट है। इसका ज़्यादा होना दिल की बीमारी और स्ट्रोक जैसी गंभीर समस्याओं का बड़ा कारण बन सकता है।");
+            risks.push("- **ज़्यादा आंत का फैट (High Visceral Fat):** यह सबसे खतरनाक फैट माना जाता है क्योंकि यह आपके ज़रूरी अंगों के चारों ओर जमा होता है। इसका ज़्यादा होना दिल के दौरे, स्ट्रोक, और टाइप 2 डायबिटीज़ जैसी जानलेवा बीमारियों का एक प्रमुख कारण है।");
         }
 
         if ( (data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24) ) {
-            risks.push("- **कम मांसपेशियां (Low Skeletal Muscle):** मांसपेशियों का कम होना मेटाबॉलिज़्म को धीमा कर सकता है और उम्र के साथ ताकत में कमी ला सकता है।");
+            risks.push("- **कम मांसपेशियां (Low Skeletal Muscle):** मांसपेशियों की कमी से आपका मेटाबॉलिज़्म धीमा हो जाता है, जिससे वजन बढ़ने लगता है। यह उम्र के साथ शरीर की ताकत और संतुलन को भी कम करता है, जिससे गिरने और चोट लगने का खतरा बढ़ जाता है।");
         }
         if ( (data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30) ) {
-            risks.push("- **ज़्यादा मांसपेशियां (High Skeletal Muscle):** अच्छी मांसपेशियां ज़रूरी हैं, लेकिन बहुत ज़्यादा होना भी शरीर पर तनाव का संकेत हो सकता है, खासकर अगर सही खान-पान और आराम न मिले।");
+            risks.push("- **ज़्यादा मांसपेशियां (High Skeletal Muscle):** हालांकि यह आमतौर पर अच्छा होता है, लेकिन बहुत ज़्यादा मांसपेशियां शरीर पर अतिरिक्त तनाव डाल सकती हैं, खासकर अगर आप सही पोषण और आराम नहीं ले रहे हैं। इससे डिहाइड्रेशन और मांसपेशियों में खिंचाव का खतरा हो सकता है।");
         }
         
         if (data.bodyAge > data.age) {
-            risks.push(`- **बॉडी ऐज (Body Age):** आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से ज़्यादा है। इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा बना रही है।`);
+            risks.push(`- **बॉडी ऐज (Body Age):** आपकी बॉडी ऐज आपकी असली उम्र से ज़्यादा होना एक चेतावनी है। इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा बना रही है, जिससे उम्र से जुड़ी बीमारियाँ जल्दी हो सकती हैं।`);
         }
 
         if (risks.length === 0) {
@@ -119,32 +119,39 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
     const reportDate = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
     const getBmiRisk = () => {
-        if (data.bmi >= 25) return "आपका बीएमआई नॉर्मल से ज़्यादा है, जिससे टाइप 2 डायबिटीज़, दिल की बीमारी और हाई ब्लड प्रेशर का खतरा बढ़ सकता है।";
-        if (data.bmi < 18.5) return "आपका बीएमआई नॉर्मल से कम है, जो कमज़ोर इम्युनिटी, हड्डियों की कमज़ोरी और पोषक तत्वों की कमी का संकेत हो सकता है।";
-        return "आपका बीएमआई स्वस्थ सीमा में है।";
+        if (data.bmi >= 25) return "आपका बीएमआई नॉर्मल से ज़्यादा है। इसका मतलब है कि आपके शरीर का वज़न आपकी लंबाई के हिसाब से ज़्यादा है। इससे भविष्य में टाइप 2 डायबिटीज़ (जिसमें शरीर शुगर को ठीक से कंट्रोल नहीं कर पाता), दिल की बीमारियाँ (जैसे हार्ट अटैक), और हाई ब्लड प्रेशर (उच्च रक्तचाप) जैसी गंभीर स्वास्थ्य समस्याओं का खतरा बढ़ जाता है।";
+        if (data.bmi < 18.5) return "आपका बीएमआई नॉर्मल से कम है, जो यह दर्शाता है कि आपका वज़न आपकी लंबाई के हिसाब से कम है। यह कमज़ोर इम्युनिटी (बीमारियों से लड़ने की ताकत), हड्डियों के पतले होने (ऑस्टियोपोरोसिस), और शरीर में ज़रूरी पोषक तत्वों की कमी का संकेत हो सकता है, जिससे आप थका हुआ और कमज़ोर महसूस कर सकते हैं।";
+        return "आपका बीएमआई स्वस्थ सीमा में है, जो एक बहुत अच्छा संकेत है। इसे बनाए रखें।";
     }
 
     const getBodyFatRisk = () => {
-        if ((data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33)) return "शरीर में ज़्यादा फैट, खासकर पेट के आस-पास, दिल की बीमारियों का खतरा बढ़ा सकता है।";
-        if ((data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21)) return "बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। इससे हॉर्मोनल गड़बड़ी और एनर्जी की कमी हो सकती है।";
-        return "आपका बॉडी फैट स्वस्थ सीमा में है।";
+        if ((data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33)) return "शरीर में फैट की अधिक मात्रा, खासकर अगर यह आपके पेट के आस-पास जमा हो, तो यह दिल की बीमारियों, स्ट्रोक और कुछ प्रकार के कैंसर का खतरा बढ़ा सकती है। यह आपके हॉर्मोन्स को भी असंतुलित कर सकता है।";
+        if ((data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21)) return "बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। शरीर को ऊर्जा, विटामिन सोखने और हॉर्मोन बनाने के लिए कुछ फैट की ज़रूरत ہوتی है। इसकी कमी से हॉर्मोनल गड़बड़ी, हर समय थकान और शरीर का तापमान कंट्रोल न कर पाने जैसी समस्याएँ हो सकती हैं।";
+        return "आपका बॉडी फैट स्वस्थ सीमा में है। यह दिखाता है कि आपके शरीर में ऊर्जा का संतुलन सही है।";
     }
     
     const getVisceralFatRisk = () => {
-        if (data.visceralFat >= 10) return "यह आपके अंदरूनी अंगों के पास का फैट है। इसका ज़्यादा होना दिल की बीमारी और स्ट्रोक जैसी गंभीर समस्याओं का बड़ा कारण बन सकता है।";
-        return "आपका आंत का फैट स्वस्थ स्तर पर है।";
+        if (data.visceralFat >= 10) return "यह सबसे खतरनाक फैट माना जाता है क्योंकि यह आपके ज़रूरी अंगों (जैसे लिवर, दिल, किडनी) के चारों ओर जमा होता है और सूजन पैदा करता है। इसका ज़्यादा होना दिल के दौरे, स्ट्रोक, और टाइप 2 डायबिटीज़ जैसी जानलेवा बीमारियों का एक प्रमुख कारण है। इस पर तुरंत ध्यान देने की ज़रूरत है।";
+        return "आपका आंत का फैट स्वस्थ स्तर पर है। यह आपके ज़रूरी अंगों को सुरक्षित रखने में मदद करता है।";
     }
 
     const getSkeletalMuscleRisk = () => {
-        if ((data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24)) return "मांसपेशियों का कम होना मेटाबॉलिज़्म को धीमा कर सकता है और उम्र के साथ ताकत में कमी ला सकता है।";
-        if ((data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30)) return "अच्छी मांसपेशियां ज़रूरी हैं, लेकिन बहुत ज़्यादा होना भी शरीर पर तनाव का संकेत हो सकता है, खासकर अगर सही खान-पान और आराम न मिले।";
-        return "आपकी मांसपेशियों का स्तर स्वस्थ है।";
+        if ((data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24)) return "मांसपेशियों की कमी से आपका मेटाबॉलिज़्म (कैलोरी जलाने की प्रक्रिया) धीमा हो जाता है, जिससे वजन आसानी से बढ़ने लगता है। यह उम्र के साथ शरीर की ताकत और संतुलन को भी कम करता है, जिससे गिरने और चोट लगने का खतरा बढ़ जाता है।";
+        if ((data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30)) return "मांसपेशियों का उच्च स्तर आमतौर पर अच्छा होता है, लेकिन बहुत ज़्यादा होना भी शरीर पर अतिरिक्त तनाव डाल सकता है, खासकर अगर आप सही पोषण और आराम नहीं ले रहे हैं। इससे डिहाइड्रेशन और मांसपेशियों में खिंचाव का खतरा हो सकता है।";
+        return "आपकी मांसपेशियों का स्तर स्वस्थ है। यह एक अच्छे मेटाबॉलिज़्म और शारीरिक ताकत का संकेत है।";
     }
 
     const getBodyAgeRisk = () => {
-        if (data.bodyAge > data.age) return `आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से ज़्यादा है। इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा बना रही है।`;
-        if (data.bodyAge < data.age) return `आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से कम है। यह एक बहुत अच्छा संकेत है और दिखाता है कि आप अपनी उम्र के हिसाब से काफी फिट हैं।`;
-        return "आपकी बॉडी ऐज आपकी असली उम्र के बराबर है, जो अच्छा है।";
+        if (data.bodyAge > data.age) return `आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से ज़्यादा है। यह एक चेतावनी है कि आपकी जीवनशैली (खान-पान, व्यायाम) आपके शरीर को तेज़ी से बूढ़ा बना रही है, जिससे उम्र से जुड़ी बीमारियाँ जल्दी हो सकती हैं।`;
+        if (data.bodyAge < data.age) return `आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से कम है। यह एक बहुत अच्छा संकेत है और दिखाता है कि आप अपनी उम्र के हिसाब से काफी फिट हैं और आपकी जीवनशैली स्वस्थ है।`;
+        return "आपकी बॉडी ऐज आपकी असली उम्र के बराबर है, जो अच्छा है। इसका मतलब है कि आपकी सेहत आपकी उम्र के हिसाब से सही रास्ते पर है।";
+    }
+    
+    const getSubcutaneousFatRisk = () => {
+        const status = getSubcutaneousFatStatus(data.subcutaneousFat, data.gender);
+        if (status === 'उच्च (High)') return "यह सीधे तौर पर किसी बड़ी बीमारी का कारण नहीं है, लेकिन यह बताता है कि शरीर में कुल फैट बढ़ रहा है। अगर विसरल फैट भी ज़्यादा है, तो यह चिंता का विषय हो सकता है।";
+        if (status === 'कम (Low)') return "कम होना आमतौर पर चिंता की बात नहीं है, जब तक कि आपका कुल बॉडी फैट भी बहुत कम न हो।";
+        return "आपका चमड़ी के नीचे का फैट सामान्य सीमा में है।";
     }
 
     const report = `
@@ -170,66 +177,66 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong>
-   - **इसका मतलब है:** BMI आपकी लंबाई के हिसाब से आपके वजन को मापता है। यह बताता है कि आपका वजन हेल्दी है या नहीं।
-   - **Ideal Range:** <strong class="text-primary">18.5 - 24.9</strong>
-   - **आपका मान:** ${data.bmi.toFixed(1)} (${bmiStatus})
-   - **सेहत का खतरा:** ${getBmiRisk()}
+   - <strong class="text-primary">इसका मतलब है:</strong> BMI आपकी लंबाई के हिसाब से आपके वजन का एक माप है। यह बताता है कि आपका वजन स्वस्थ है, कम है या ज़्यादा है। यह पूरी सेहत का अकेला पैमाना नहीं है, लेकिन एक ज़रूरी संकेत ज़रूर है।
+   - <strong class="text-primary">Ideal Range:</strong> <strong class="text-primary">18.5 - 24.9</strong>
+   - <strong class="text-primary">आपका मान:</strong> ${data.bmi.toFixed(1)} (${bmiStatus})
+   - <strong class="text-primary">सेहत का खतरा:</strong> ${getBmiRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**2. बॉडी फैट (Body Fat %):**</strong>
-   - **इसका मतलब है:** यह आपके शरीर के कुल वजन में फैट (चर्बी) का हिस्सा बताता है। शरीर के लिए फैट ज़रूरी है, लेकिन इसका ज़्यादा या कम होना सेहत के लिए ठीक नहीं है।
-   - **Ideal Range (Male):** <strong class="text-primary">8% - 20%</strong>
-   - **Ideal Range (Female):** <strong class="text-primary">21% - 33%</strong>
-   - **आपका मान:** ${data.bodyFatPercentage}% (${bodyFatStatus})
-   - **सेहत का खतरा:** ${getBodyFatRisk()}
+   - <strong class="text-primary">इसका मतलब है:</strong> यह आपके शरीर के कुल वजन में फैट (चर्बी) का प्रतिशत बताता है। शरीर को ऊर्जा देने और ज़रूरी काम करने के लिए फैट ज़रूरी है, लेकिन इसकी सही मात्रा होना बहुत महत्वपूर्ण है।
+   - <strong class="text-primary">Ideal Range (Male):</strong> <strong class="text-primary">8% - 20%</strong>
+   - <strong class="text-primary">Ideal Range (Female):</strong> <strong class="text-primary">21% - 33%</strong>
+   - <strong class="text-primary">आपका मान:</strong> ${data.bodyFatPercentage}% (${bodyFatStatus})
+   - <strong class="text-primary">सेहत का खतरा:</strong> ${getBodyFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong>
-   - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है।
-   - **Ideal Range (Male):** <strong class="text-primary">8.6% - 16.7%</strong>
-   - **Ideal Range (Female):** <strong class="text-primary">18.5% - 28.7%</strong>
-   - **आपका मान:** ${data.subcutaneousFat}% (${subcutaneousFatStatus})
-   - **सेहत का खतरा:** इसका ज़्यादा होना सीधे तौर पर किसी बड़ी बीमारी का कारण नहीं है, लेकिन यह बताता है कि शरीर में कुल फैट बढ़ रहा है, जो आगे चलकर परेशानी दे सकता है।
+   - <strong class="text-primary">इसका मतलब है:</strong> यह वो फैट है जो आपकी त्वचा के ठीक नीचे जमा होता है, जिसे आप महसूस कर सकते हैं। यह शरीर के तापमान को कंट्रोल करने और अंगों को चोट से बचाने में मदद करता है।
+   - <strong class="text-primary">Ideal Range (Male):</strong> <strong class="text-primary">8.6% - 16.7%</strong>
+   - <strong class="text-primary">Ideal Range (Female):</strong> <strong class="text-primary">18.5% - 28.7%</strong>
+   - <strong class="text-primary">आपका मान:</strong> ${data.subcutaneousFat}% (${subcutaneousFatStatus})
+   - <strong class="text-primary">सेहत का खतरा:</strong> ${getSubcutaneousFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**4. आंत का फैट (Visceral Fat):**</strong>
-   - **इसका मतलब है:** यह फैट पेट में आपके अंगों (जैसे लिवर, किडनी) के आसपास जमा होता है।
-   - **Ideal Range:** <strong class="text-primary">1 - 9 (Healthy)</strong>
-   - **आपका मान:** लेवल ${data.visceralFat} (${visceralFatStatus})
-   - **सेहत का खतरा:** ${getVisceralFatRisk()}
+   - <strong class="text-primary">इसका मतलब है:</strong> यह वो फैट है जो आपके पेट के अंदरूनी अंगों (जैसे लिवर, किडनी, आंत) के आस-पास जमा होता है। यह दिखाई नहीं देता, लेकिन सेहत के लिए सबसे ज़्यादा खतरनाक हो सकता है।
+   - <strong class="text-primary">Ideal Range:</strong> <strong class="text-primary">1 - 9 (Healthy)</strong>
+   - <strong class="text-primary">आपका मान:</strong> लेवल ${data.visceralFat} (${visceralFatStatus})
+   - <strong class="text-primary">सेहत का खतरा:</strong> ${getVisceralFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**5. मांसपेशियां (Skeletal Muscle):**</strong>
-   - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं।
-   - **Ideal Range (Male):** <strong class="text-primary">33% - 40%</strong>
-   - **Ideal Range (Female):** <strong class="text-primary">24% - 30%</strong>
-   - **आपका मान:** ${data.skeletalMusclePercentage}% (${skeletalMuscleStatus})
-   - **सेहत का खतरा:** ${getSkeletalMuscleRisk()}
+   - <strong class="text-primary">इसका मतलब है:</strong> ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और आपके शरीर को चलने-फिरने, उठने-बैठने और काम करने में मदद करती हैं। ये जितनी ज़्यादा होती हैं, आपका मेटाबॉलिज़्म उतना ही तेज़ होता है।
+   - <strong class="text-primary">Ideal Range (Male):</strong> <strong class="text-primary">33% - 40%</strong>
+   - <strong class="text-primary">Ideal Range (Female):</strong> <strong class="text-primary">24% - 30%</strong>
+   - <strong class="text-primary">आपका मान:</strong> ${data.skeletalMusclePercentage}% (${skeletalMuscleStatus})
+   - <strong class="text-primary">सेहत का खतरा:</strong> ${getSkeletalMuscleRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**6. बॉडी ऐज (Body Age):**</strong>
-   - **इसका मतलब है:** बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म के आधार पर आपकी सेहत का अंदाज़ा लगाती है।
-   - **Ideal:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
-   - **आपका मान:** ${data.bodyAge} साल
-   - **सेहत का खतरा:** ${getBodyAgeRisk()}
+   - <strong class="text-primary">इसका मतलब है:</strong> बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म (BMR) के आधार पर आपकी सेहत और फिटनेस का अंदाज़ा लगाती है। यह बताती है कि आपका शरीर आपकी असली उम्र के मुकाबले कितना युवा या बूढ़ा महसूस करता है।
+   - <strong class="text-primary">Ideal:</strong> आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
+   - <strong class="text-primary">आपका मान:</strong> ${data.bodyAge} साल
+   - <strong class="text-primary">सेहत का खतरा:</strong> ${getBodyAgeRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**7. बेसल मेटाबोलिक रेट (BMR):**</strong>
-   - **इसका मतलब है:** BMR वो कैलोरी है जो आपका शरीर आराम करते समय (जैसे सांस लेना, दिल का धड़कना) इस्तेमाल करता है।
-   - **आपका मान:** ${data.bmr} कैलोरी/दिन
-   - **सेहत का खतरा:** कम BMR का मतलब है कि आपका मेटाबॉलिज़्म धीमा है, जिससे वजन बढ़ सकता है। ज़्यादा BMR का मतलब है कि आपको ज़्यादा कैलोरी की ज़रूरत है।
+   - <strong class="text-primary">इसका मतलब है:</strong> BMR वो न्यूनतम कैलोरी है जिसकी आपके शरीर को आराम की स्थिति में (बिना कोई काम किए) ज़िंदा रहने और ज़रूरी काम करने (जैसे सांस लेना, दिल का धड़कना, सोचना) के लिए ज़रूरत ہوتی ہے۔
+   - <strong class="text-primary">आपका मान:</strong> ${data.bmr} कैलोरी/दिन
+   - <strong class="text-primary">सेहत का खतरा:</strong> आपका BMR यह बताता है कि आपका मेटाबॉलिज़्म कितना तेज़ है। कम BMR का मतलब है कि आपका शरीर कम कैलोरी जलाता है, जिससे वजन बढ़ सकता है। ज़्यादा BMR का मतलब है कि आपको ज़्यादा कैलोरी की ज़रूरत है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
@@ -271,3 +278,5 @@ export async function handleGenerateReport(
     return { data: null, error: e.message || 'An unexpected error occurred.' };
   }
 }
+
+    

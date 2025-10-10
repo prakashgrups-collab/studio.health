@@ -41,27 +41,27 @@ const generateHealthReportPrompt = ai.definePrompt({
   name: 'generateHealthReportPrompt',
   input: {schema: HealthReportInputSchema},
   output: {schema: HealthReportOutputSchema},
-  prompt: `You are an AI health assistant. Your task is to generate a detailed health report based on the data provided.
+  prompt: `You are an AI health assistant. Your task is to generate a very detailed and comprehensive health report based on the data provided.
 
   **Crucially, the entire report must be in simple, conversational Hindi (bolchal wali bhasha), as if you are a friendly health advisor talking to a friend. Avoid formal and technical Hindi words.**
 
-  The report should be structured in HTML with TailwindCSS classes. Each section should be wrapped in a 'report-section' div like this: <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg"><pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">...</pre></div>. Use <strong class="text-primary"> for headings.
+  The report should be structured in HTML with TailwindCSS classes. Each section should be wrapped in a 'report-section' div like this: <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg"><pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">...</pre></div>. Use <strong class="text-primary"> for headings and other important text you want to highlight.
 
-  The report should analyze the following health data and include:
+  The report should analyze the following health data and for each indicator, you MUST provide the analysis in the following order:
   
-  - Personal Information (Name, Age, Gender).
-  - For each health indicator below, provide the analysis in the following order:
-    1. A simple explanation in conversational Hindi of what the indicator is.
-    2. The ideal range for that indicator. **The Ideal Range label and its value MUST be in English and the value wrapped in a colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**.
-    3. The user's value and their status (e.g., Normal, High, Low) in conversational Hindi.
-    4. A detailed explanation in conversational Hindi of the potential health risks associated with their specific value.
-  - The indicators to analyze are:
-    - BMI and Weight Status
-    - Body Fat, Subcutaneous Fat, and Visceral Fat
-    - Body Age
-    - Skeletal Muscle
-    - BMR
-  - A final section titled "Overall Health Risk" that summarizes all the potential health risks identified in the report. Do NOT include improvement suggestions.
+  1.  <strong class="text-primary">इसका मतलब है:</strong> A very detailed, simple, and comprehensive explanation in conversational Hindi of what the indicator is and why it's important.
+  2.  <strong class="text-primary">Ideal Range:</strong> The ideal range for that indicator. **The 'Ideal Range' label and its value MUST be in English, and the value should be wrapped in a green-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**. For gender-specific ranges, provide both.
+  3.  <strong class="text-primary">आपका मान:</strong> The user's specific value and their status (e.g., Normal, High, Low) in conversational Hindi.
+  4.  <strong class="text-primary">सेहत का खतरा:</strong> A very detailed and comprehensive explanation in conversational Hindi of the potential health risks associated with their specific value. Be very specific about the risks.
+
+  The indicators to analyze are:
+  - BMI and Weight Status
+  - Body Fat, Subcutaneous Fat, and Visceral Fat
+  - Body Age
+  - Skeletal Muscle
+  - BMR
+
+  - A final section titled "<strong class="text-primary">Overall Health Risk</strong>" that summarizes all the potential health risks identified in the report in a detailed and comprehensive manner. Do NOT include improvement suggestions.
 
   Health Data:
   Name: {{{name}}}
@@ -77,7 +77,7 @@ const generateHealthReportPrompt = ai.definePrompt({
   Body Age: {{{bodyAge}}}
   Skeletal Muscle: {{{skeletalMusclePercentage}}}%
 
-  Make sure the report is very detailed, easy to understand, and gives practical advice in a friendly tone.
+  Make sure the report is extremely detailed, comprehensive, easy to understand, and gives a clear picture of health risks in a friendly tone.
   `,
 });
 
@@ -107,3 +107,5 @@ const generateHealthReportFlow = ai.defineFlow(
     return output!;
   }
 );
+
+    
