@@ -140,58 +140,60 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong> ${data.bmi.toFixed(1)}
-   - **आपकी स्थिति:** ${bmiStatus}
-   - **Ideal Range:** <strong class="text-primary">18.5 - 24.9</strong>
+<strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong>
    - **इसका मतलब है:** BMI आपकी लंबाई के हिसाब से आपके वजन को मापता है। यह बताता है कि आपका वजन हेल्दी है या नहीं। आपका "${bmiStatus}" लेवल यह दिखाता है कि आपको अपने वजन पर ध्यान देने की ज़रूरत हो सकती है।
+   - **Ideal Range:** <strong class="text-primary">18.5 - 24.9</strong>
+   - **आपका मान:** ${data.bmi.toFixed(1)} (${bmiStatus})
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**2. बॉडी फैट (Body Fat %):**</strong> ${data.bodyFatPercentage}%
-   - **आपकी स्थिति:** ${bodyFatStatus}
+<strong class="text-primary">**2. बॉडी फैट (Body Fat %):**</strong>
+   - **इसका मतलब है:** यह आपके शरीर के कुल वजन में फैट (चर्बी) का हिस्सा बताता है। शरीर के लिए फैट ज़रूरी है, लेकिन इसका ज़्यादा या कम होना सेहत के लिए ठीक नहीं है।
    - **Ideal Range (Male):** <strong class="text-primary">8% - 20%</strong>
    - **Ideal Range (Female):** <strong class="text-primary">21% - 33%</strong>
-   - **इसका मतलब है:** यह आपके शरीर के कुल वजन में फैट (चर्बी) का हिस्सा बताता है। शरीर के लिए फैट ज़रूरी है, लेकिन इसका ज़्यादा या कम होना सेहत के लिए ठीक नहीं है।
+   - **आपका मान:** ${data.bodyFatPercentage}% (${bodyFatStatus})
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong> ${data.subcutaneousFat}%
-   - **आपकी स्थिति:** ${subcutaneousFatStatus}
+<strong class="text-primary">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong>
+   - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है। आपका "${subcutaneousFatStatus}" लेवल बताता है कि यह हेल्दी रेंज में है या नहीं।
    - **Ideal Range (Male):** <strong class="text-primary">8.6% - 16.7%</strong>
    - **Ideal Range (Female):** <strong class="text-primary">18.5% - 28.7%</strong>
-   - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है। आपका "${subcutaneousFatStatus}" लेवल बताता है कि यह हेल्दी रेंज में है या नहीं।
+   - **आपका मान:** ${data.subcutaneousFat}% (${subcutaneousFatStatus})
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**4. आंत का फैट (Visceral Fat):**</strong> लेवल ${data.visceralFat}
-   - **आपकी स्थिति:** ${visceralFatStatus}
-   - **Ideal Range:** <strong class="text-primary">1 - 9 (Healthy)</strong>
+<strong class="text-primary">**4. आंत का फैट (Visceral Fat):**</strong>
    - **इसका मतलब है:** यह फैट पेट में आपके अंगों (जैसे लिवर, किडनी) के आसपास जमा होता है। इसका ज़्यादा होना डायबिटीज़ और दिल की बीमारियों जैसी गंभीर समस्याओं का खतरा बढ़ाता है।
+   - **Ideal Range:** <strong class="text-primary">1 - 9 (Healthy)</strong>
+   - **आपका मान:** लेवल ${data.visceralFat} (${visceralFatStatus})
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**5. मांसपेशियां (Skeletal Muscle):**</strong> ${data.skeletalMusclePercentage}%
-   - **आपकी स्थिति:** ${skeletalMuscleStatus}
+<strong class="text-primary">**5. मांसपेशियां (Skeletal Muscle):**</strong>
+   - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं। अच्छी मात्रा में मांसपेशियां होने से मेटाबॉलिज़्म तेज़ होता है और शरीर में ताकत बनी रहती है।
    - **Ideal Range (Male):** <strong class="text-primary">33% - 40%</strong>
    - **Ideal Range (Female):** <strong class="text-primary">24% - 30%</strong>
-   - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं। अच्छी मात्रा में मांसपेशियां होने से मेटाबॉलिज़्म तेज़ होता है और शरीर में ताकत बनी रहती है।
+   - **आपका मान:** ${data.skeletalMusclePercentage}% (${skeletalMuscleStatus})
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**6. बॉडी ऐज (Body Age):**</strong> ${data.bodyAge} साल
-   - **Ideal:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
+<strong class="text-primary">**6. बॉडी ऐज (Body Age):**</strong>
    - **इसका मतलब है:** बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म के आधार पर आपकी सेहत का अंदाज़ा लगाती है। अगर आपकी बॉडी ऐज आपकी असली उम्र से ज़्यादा है, तो इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा कर रही है।
+   - **Ideal:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
+   - **आपका मान:** ${data.bodyAge} साल
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">**7. बेसल मेटाबोलिक रेट (BMR):**</strong> ${data.bmr} कैलोरी/दिन
+<strong class="text-primary">**7. बेसल मेटाबोलिक रेट (BMR):**</strong>
    - **इसका मतलब है:** BMR वो कैलोरी है जो आपका शरीर आराम करते समय (जैसे सांस लेना, दिल का धड़कना) इस्तेमाल करता है। यह जानने से आपको यह समझने में मदद मिलती है कि आपको दिन में कितनी कैलोरी खानी चाहिए।
+   - **आपका मान:** ${data.bmr} कैलोरी/दिन
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
@@ -235,5 +237,6 @@ export async function handleGenerateReport(
 }
 
     
+
 
 
