@@ -13,18 +13,18 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const HealthReportInputSchema = z.object({
-  name: z.string().describe('User\u0027s name'),
-  age: z.number().describe('User\u0027s age'),
-  gender: z.string().describe('User\u0027s gender'),
-  height: z.number().describe('User\u0027s height in cm'),
-  weight: z.number().describe('User\u0027s weight in kg'),
-  bodyFatPercentage: z.number().describe('User\u0027s body fat percentage'),
+  name: z.string().describe('User\'s name'),
+  age: z.number().describe('User\'s age'),
+  gender: z.string().describe('User\'s gender'),
+  height: z.number().describe('User\'s height in cm'),
+  weight: z.number().describe('User\'s weight in kg'),
+  bodyFatPercentage: z.number().describe('User\'s body fat percentage'),
   subcutaneousFat: z.number().describe("User's subcutaneous fat percentage"),
-  bmi: z.number().describe('User\u0027s BMI'),
-  bmr: z.number().describe('User\u0027s BMR'),
-  visceralFat: z.number().describe('User\u0027s visceral fat level'),
-  bodyAge: z.number().describe('User\u0027s body age'),
-  skeletalMusclePercentage: z.number().describe('User\u0027s skeletal muscle percentage'),
+  bmi: z.number().describe('User\'s BMI'),
+  bmr: z.number().describe('User\'s BMR'),
+  visceralFat: z.number().describe('User\'s visceral fat level'),
+  bodyAge: z.number().describe('User\'s body age'),
+  skeletalMusclePercentage: z.number().describe('User\'s skeletal muscle percentage'),
 });
 export type HealthReportInput = z.infer<typeof HealthReportInputSchema>;
 
@@ -45,13 +45,15 @@ const generateHealthReportPrompt = ai.definePrompt({
 
   **Crucially, the entire report must be in simple, conversational Hindi (bolchal wali bhasha), as if you are a friendly health advisor talking to a friend. Avoid formal and technical Hindi words.**
 
+  The report should be structured in HTML with TailwindCSS classes. Each section should be wrapped in a 'report-section' div like this: <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg"><pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">...</pre></div>. Use <strong class="text-primary"> for headings.
+
   The report should analyze the following health data and include:
   
   - Personal Information (Name, Age, Gender).
   - For each health indicator below, provide:
     - The user's value.
-    - Their status (e.g., Normal, High, Low).
-    - The ideal range for that indicator.
+    - Their status (e.g., Normal, High, Low) in conversational Hindi.
+    - The ideal range for that indicator. **The Ideal Range label and its value MUST be in English and the value wrapped in a blue-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**.
     - A simple explanation in conversational Hindi.
   - The indicators to analyze are:
     - BMI and Weight Status
@@ -106,4 +108,5 @@ const generateHealthReportFlow = ai.defineFlow(
     return output!;
   }
 );
+
 

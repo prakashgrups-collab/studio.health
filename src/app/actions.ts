@@ -142,7 +142,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong> ${data.bmi.toFixed(1)}
    - **आपकी स्थिति:** ${bmiStatus}
-   - **कितना होना चाहिए:** 18.5 - 24.9
+   - **Ideal Range:** <strong class="text-primary">18.5 - 24.9</strong>
    - **इसका मतलब है:** BMI आपकी लंबाई के हिसाब से आपके वजन को मापता है। यह बताता है कि आपका वजन हेल्दी है या नहीं। आपका "${bmiStatus}" लेवल यह दिखाता है कि आपको अपने वजन पर ध्यान देने की ज़रूरत हो सकती है।
 </pre>
 </div>
@@ -150,8 +150,8 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**2. बॉडी फैट (Body Fat %):**</strong> ${data.bodyFatPercentage}%
    - **आपकी स्थिति:** ${bodyFatStatus}
-   - **कितना होना चाहिए (पुरुष):** 8% - 20%
-   - **कितना होना चाहिए (महिला):** 21% - 33%
+   - **Ideal Range (Male):** <strong class="text-primary">8% - 20%</strong>
+   - **Ideal Range (Female):** <strong class="text-primary">21% - 33%</strong>
    - **इसका मतलब है:** यह आपके शरीर के कुल वजन में फैट (चर्बी) का हिस्सा बताता है। शरीर के लिए फैट ज़रूरी है, लेकिन इसका ज़्यादा या कम होना सेहत के लिए ठीक नहीं है।
 </pre>
 </div>
@@ -159,8 +159,8 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong> ${data.subcutaneousFat}%
    - **आपकी स्थिति:** ${subcutaneousFatStatus}
-   - **कितना होना चाहिए (पुरुष):** 8.6% - 16.7%
-   - **कितना होना चाहिए (महिला):** 18.5% - 28.7%
+   - **Ideal Range (Male):** <strong class="text-primary">8.6% - 16.7%</strong>
+   - **Ideal Range (Female):** <strong class="text-primary">18.5% - 28.7%</strong>
    - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है। आपका "${subcutaneousFatStatus}" लेवल बताता है कि यह हेल्दी रेंज में है या नहीं।
 </pre>
 </div>
@@ -168,7 +168,7 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**4. आंत का फैट (Visceral Fat):**</strong> लेवल ${data.visceralFat}
    - **आपकी स्थिति:** ${visceralFatStatus}
-   - **कितना होना चाहिए:** 1 - 9 (स्वस्थ)
+   - **Ideal Range:** <strong class="text-primary">1 - 9 (Healthy)</strong>
    - **इसका मतलब है:** यह फैट पेट में आपके अंगों (जैसे लिवर, किडनी) के आसपास जमा होता है। इसका ज़्यादा होना डायबिटीज़ और दिल की बीमारियों जैसी गंभीर समस्याओं का खतरा बढ़ाता है।
 </pre>
 </div>
@@ -176,15 +176,15 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**5. मांसपेशियां (Skeletal Muscle):**</strong> ${data.skeletalMusclePercentage}%
    - **आपकी स्थिति:** ${skeletalMuscleStatus}
-   - **कितनी होनी चाहिए (पुरुष):** 33% - 40%
-   - **कितनी होनी चाहिए (महिला):** 24% - 30%
+   - **Ideal Range (Male):** <strong class="text-primary">33% - 40%</strong>
+   - **Ideal Range (Female):** <strong class="text-primary">24% - 30%</strong>
    - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं। अच्छी मात्रा में मांसपेशियां होने से मेटाबॉलिज़्म तेज़ होता है और शरीर में ताकत बनी रहती है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**6. बॉडी ऐज (Body Age):**</strong> ${data.bodyAge} साल
-   - **कितनी होनी चाहिए:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
+   - **Ideal:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
    - **इसका मतलब है:** बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म के आधार पर आपकी सेहत का अंदाज़ा लगाती है। अगर आपकी बॉडी ऐज आपकी असली उम्र से ज़्यादा है, तो इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा कर रही है।
 </pre>
 </div>
@@ -235,4 +235,5 @@ export async function handleGenerateReport(
 }
 
     
+
 
