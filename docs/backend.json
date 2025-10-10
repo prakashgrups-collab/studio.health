@@ -1,160 +1,128 @@
-
 {
   "entities": {
-    "UserProfile": {
-      "title": "UserProfile",
+    "HealthReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "HealthReport",
       "type": "object",
-      "description": "Represents a user's profile with their personal and health-related information.",
+      "description": "Represents a generated health report for a user.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the user profile."
+          "description": "Unique identifier for the Health Report."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who generated the report. (Relationship: User 1:N HealthReport)"
+        },
+        "reportData": {
+          "type": "string",
+          "description": "The complete health report data in JSON format. This includes all personal information, BMI, body composition analysis, health risks and improvement suggestions.",
+          "format": "json"
+        },
+        "reportDate": {
+          "type": "string",
+          "description": "The date and time the report was generated.",
+          "format": "date-time"
+        },
+        "reportLanguage": {
+          "type": "string",
+          "description": "The language the report was generated in (e.g., 'Hindi')."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "reportData",
+        "reportDate",
+        "reportLanguage"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User."
         },
         "name": {
           "type": "string",
-          "description": "User's full name."
+          "description": "The user's name."
         },
-        "phone": {
+        "age": {
+          "type": "number",
+          "description": "The user's age in years."
+        },
+        "gender": {
           "type": "string",
-          "description": "User's phone number, used as their primary login identifier."
+          "description": "The user's gender."
         },
-        "hasActiveSubscription": {
-          "type": "boolean"
-        }
-      },
-      "required": ["id", "name", "phone", "hasActiveSubscription"]
-    },
-    "HealthData": {
-      "title": "HealthData",
-      "type": "object",
-      "description": "Represents the user's health data at a specific point in time.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the health data entry."
+        "heightCm": {
+          "type": "number",
+          "description": "The user's height in centimeters."
         },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N HealthData)"
-        },
-        "timestamp": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "bodyFatPercentage": {
-          "type": "number"
-        },
-        "bmi": {
-          "type": "number"
-        },
-        "bmr": {
-          "type": "number"
-        },
-        "visceralFat": {
-          "type": "number"
-        },
-        "musclePercentage": {
-          "type": "number"
+        "weightKg": {
+          "type": "number",
+          "description": "The user's weight in kilograms."
         }
       },
       "required": [
         "id",
-        "userProfileId",
-        "timestamp",
-        "bodyFatPercentage",
-        "bmi",
-        "bmr",
-        "visceralFat",
-        "musclePercentage"
+        "name",
+        "age",
+        "gender",
+        "heightCm",
+        "weightKg"
       ]
-    },
-    "HealthReport": {
-      "title": "HealthReport",
-      "type": "object",
-      "description": "Represents a health report generated for a user based on their health data.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the health report."
-        },
-        "healthDataId": {
-          "type": "string",
-          "description": "Reference to HealthData. (Relationship: HealthData 1:1 HealthReport)"
-        },
-        "reportTextHindi": {
-          "type": "string"
-        },
-        "potentialHealthRisks": {
-          "type": "string"
-        },
-        "improvementSuggestions": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "healthDataId",
-        "reportTextHindi",
-        "potentialHealthRisks",
-        "improvementSuggestions"
-      ]
-    },
-    "Subscription": {
-      "title": "Subscription",
-      "type": "object",
-      "description": "Represents a user's subscription status and details.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the subscription."
-        },
-        "userProfileId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:1 Subscription)"
-        },
-        "startDate": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "status": {
-          "type": "string",
-          "enum": ["active", "inactive", "cancelled"]
-        }
-      },
-      "required": ["id", "userProfileId", "startDate", "endDate", "status"]
     }
   },
   "auth": {
-    "providers": ["email"]
+    "providers": [
+      "password",
+      "anonymous"
+    ]
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/UserProfile"
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. The 'userId' is derived from 'request.auth.uid'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to their Firebase Auth UID."
+            }
+          ]
+        }
       },
-      "description": "Stores user profiles. Includes a denormalized 'hasActiveSubscription' boolean managed via a cloud function trigger on /users/{userId}/subscriptions/{subscriptionId} documents to determine if the user has an active subscription for authorization independence."
-    },
-    "/users/{userId}/healthData/{healthDataId}": {
-      "schema": {
-        "$ref": "#/entities/HealthData"
-      },
-      "description": "Stores health data for a specific user."
-    },
-    "/users/{userId}/healthReports/{healthReportId}": {
-      "schema": {
-        "$ref": "#/entities/HealthReport"
-      },
-      "description": "Stores health reports generated for a specific user."
-    },
-    "/users/{userId}/subscriptions/{subscriptionId}": {
-      "schema": {
-        "$ref": "#/entities/Subscription"
-      },
-      "description": "Stores subscription information for a specific user. Changes here trigger a cloud function to update the 'hasActiveSubscription' field in the /users/{userId} document."
-    }
+      {
+        "path": "/users/{userId}/healthReports/{reportId}",
+        "definition": {
+          "entityName": "HealthReport",
+          "schema": {
+            "$ref": "#/backend/entities/HealthReport"
+          },
+          "description": "Stores health reports generated by the user. The 'userId' matches the user's Firebase Auth UID, ensuring ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the health report."
+            },
+            {
+              "name": "reportId",
+              "description": "The unique identifier for the health report."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure data ownership and facilitate secure data access based on user authentication. The core principle is to provide authorization independence and prevent the need for complex `get()` operations in security rules.  We achieve this by structuring the data around the user's ID and leveraging path-based authorization.\n\n1.  **User Data:** User profiles are stored in `/users/{userId}`.  This allows for straightforward ownership checks. The `userId` is derived from `request.auth.uid` during data creation or modification.\n2.  **Health Reports:** Health reports are stored as subcollections under each user's document, at `/users/{userId}/healthReports/{reportId}`. This establishes a clear ownership model: only the authenticated user (identified by `request.auth.uid`) can access or modify their own health reports. Since the health reports are directly tied to the user's document, we don't need to store any additional role or membership information on the health report documents themselves. This avoids complex security rules. No denormalization needed.\n\nThis design avoids hierarchical authorization dependencies, as access control is determined by the document's path, which directly reflects ownership. This enables simple and robust security rules based on `request.auth.uid` without relying on `get()` calls. This structure also supports secure `list` operations because all health reports under a given `/users/{userId}` path belong to that user, preventing unauthorized access.\n"
   }
 }
