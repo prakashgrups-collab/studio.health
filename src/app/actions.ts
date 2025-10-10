@@ -118,6 +118,35 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 
     const reportDate = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
+    const getBmiRisk = () => {
+        if (data.bmi >= 25) return "आपका बीएमआई नॉर्मल से ज़्यादा है, जिससे टाइप 2 डायबिटीज़, दिल की बीमारी और हाई ब्लड प्रेशर का खतरा बढ़ सकता है।";
+        if (data.bmi < 18.5) return "आपका बीएमआई नॉर्मल से कम है, जो कमज़ोर इम्युनिटी, हड्डियों की कमज़ोरी और पोषक तत्वों की कमी का संकेत हो सकता है।";
+        return "आपका बीएमआई स्वस्थ सीमा में है।";
+    }
+
+    const getBodyFatRisk = () => {
+        if ((data.gender === 'Male' && data.bodyFatPercentage >= 25) || (data.gender === 'Female' && data.bodyFatPercentage >= 33)) return "शरीर में ज़्यादा फैट, खासकर पेट के आस-पास, दिल की बीमारियों का खतरा बढ़ा सकता है।";
+        if ((data.gender === 'Male' && data.bodyFatPercentage < 8) || (data.gender === 'Female' && data.bodyFatPercentage < 21)) return "बहुत कम बॉडी फैट भी सेहत के लिए ठीक नहीं है। इससे हॉर्मोनल गड़बड़ी और एनर्जी की कमी हो सकती है।";
+        return "आपका बॉडी फैट स्वस्थ सीमा में है।";
+    }
+    
+    const getVisceralFatRisk = () => {
+        if (data.visceralFat >= 10) return "यह आपके अंदरूनी अंगों के पास का फैट है। इसका ज़्यादा होना दिल की बीमारी और स्ट्रोक जैसी गंभीर समस्याओं का बड़ा कारण बन सकता है।";
+        return "आपका आंत का फैट स्वस्थ स्तर पर है।";
+    }
+
+    const getSkeletalMuscleRisk = () => {
+        if ((data.gender === 'Male' && data.skeletalMusclePercentage < 33) || (data.gender === 'Female' && data.skeletalMusclePercentage < 24)) return "मांसपेशियों का कम होना मेटाबॉलिज़्म को धीमा कर सकता है और उम्र के साथ ताकत में कमी ला सकता है।";
+        if ((data.gender === 'Male' && data.skeletalMusclePercentage > 40) || (data.gender === 'Female' && data.skeletalMusclePercentage > 30)) return "अच्छी मांसपेशियां ज़रूरी हैं, लेकिन बहुत ज़्यादा होना भी शरीर पर तनाव का संकेत हो सकता है, खासकर अगर सही खान-पान और आराम न मिले।";
+        return "आपकी मांसपेशियों का स्तर स्वस्थ है।";
+    }
+
+    const getBodyAgeRisk = () => {
+        if (data.bodyAge > data.age) return `आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से ज़्यादा है। इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा बना रही है।`;
+        if (data.bodyAge < data.age) return `आपकी बॉडी ऐज (${data.bodyAge}) आपकी असली उम्र (${data.age}) से कम है। यह एक बहुत अच्छा संकेत है और दिखाता है कि आप अपनी उम्र के हिसाब से काफी फिट हैं।`;
+        return "आपकी बॉडी ऐज आपकी असली उम्र के बराबर है, जो अच्छा है।";
+    }
+
     const report = `
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
@@ -141,9 +170,10 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**1. बॉडी मास इंडेक्स (BMI):**</strong>
-   - **इसका मतलब है:** BMI आपकी लंबाई के हिसाब से आपके वजन को मापता है। यह बताता है कि आपका वजन हेल्दी है या नहीं। आपका "${bmiStatus}" लेवल यह दिखाता है कि आपको अपने वजन पर ध्यान देने की ज़रूरत हो सकती है।
+   - **इसका मतलब है:** BMI आपकी लंबाई के हिसाब से आपके वजन को मापता है। यह बताता है कि आपका वजन हेल्दी है या नहीं।
    - **Ideal Range:** <strong class="text-primary">18.5 - 24.9</strong>
    - **आपका मान:** ${data.bmi.toFixed(1)} (${bmiStatus})
+   - **सेहत का खतरा:** ${getBmiRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
@@ -153,54 +183,62 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
    - **Ideal Range (Male):** <strong class="text-primary">8% - 20%</strong>
    - **Ideal Range (Female):** <strong class="text-primary">21% - 33%</strong>
    - **आपका मान:** ${data.bodyFatPercentage}% (${bodyFatStatus})
+   - **सेहत का खतरा:** ${getBodyFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong>
-   - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है। आपका "${subcutaneousFatStatus}" लेवल बताता है कि यह हेल्दी रेंज में है या नहीं।
+   - **इसका मतलब है:** यह फैट आपकी त्वचा के ठीक नीचे होता है और शरीर का तापमान सही रखने में मदद करता है।
    - **Ideal Range (Male):** <strong class="text-primary">8.6% - 16.7%</strong>
    - **Ideal Range (Female):** <strong class="text-primary">18.5% - 28.7%</strong>
    - **आपका मान:** ${data.subcutaneousFat}% (${subcutaneousFatStatus})
+   - **सेहत का खतरा:** इसका ज़्यादा होना सीधे तौर पर किसी बड़ी बीमारी का कारण नहीं है, लेकिन यह बताता है कि शरीर में कुल फैट बढ़ रहा है, जो आगे चलकर परेशानी दे सकता है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**4. आंत का फैट (Visceral Fat):**</strong>
-   - **इसका मतलब है:** यह फैट पेट में आपके अंगों (जैसे लिवर, किडनी) के आसपास जमा होता है। इसका ज़्यादा होना डायबिटीज़ और दिल की बीमारियों जैसी गंभीर समस्याओं का खतरा बढ़ाता है।
+   - **इसका मतलब है:** यह फैट पेट में आपके अंगों (जैसे लिवर, किडनी) के आसपास जमा होता है।
    - **Ideal Range:** <strong class="text-primary">1 - 9 (Healthy)</strong>
    - **आपका मान:** लेवल ${data.visceralFat} (${visceralFatStatus})
+   - **सेहत का खतरा:** ${getVisceralFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**5. मांसपेशियां (Skeletal Muscle):**</strong>
-   - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं। अच्छी मात्रा में मांसपेशियां होने से मेटाबॉलिज़्म तेज़ होता है और शरीर में ताकत बनी रहती है।
+   - **इसका मतलब है:** ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और शरीर को चलने-फिरने में मदद करती हैं।
    - **Ideal Range (Male):** <strong class="text-primary">33% - 40%</strong>
    - **Ideal Range (Female):** <strong class="text-primary">24% - 30%</strong>
    - **आपका मान:** ${data.skeletalMusclePercentage}% (${skeletalMuscleStatus})
+   - **सेहत का खतरा:** ${getSkeletalMuscleRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**6. बॉडी ऐज (Body Age):**</strong>
-   - **इसका मतलब है:** बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म के आधार पर आपकी सेहत का अंदाज़ा लगाती है। अगर आपकी बॉडी ऐज आपकी असली उम्र से ज़्यादा है, तो इसका मतलब है कि आपकी जीवनशैली आपके शरीर को तेज़ी से बूढ़ा कर रही है।
+   - **इसका मतलब है:** बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म के आधार पर आपकी सेहत का अंदाज़ा लगाती है।
    - **Ideal:** आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
    - **आपका मान:** ${data.bodyAge} साल
+   - **सेहत का खतरा:** ${getBodyAgeRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
 <strong class="text-primary">**7. बेसल मेटाबोलिक रेट (BMR):**</strong>
-   - **इसका मतलब है:** BMR वो कैलोरी है जो आपका शरीर आराम करते समय (जैसे सांस लेना, दिल का धड़कना) इस्तेमाल करता है। यह जानने से आपको यह समझने में मदद मिलती है कि आपको दिन में कितनी कैलोरी खानी चाहिए।
+   - **इसका मतलब है:** BMR वो कैलोरी है जो आपका शरीर आराम करते समय (जैसे सांस लेना, दिल का धड़कना) इस्तेमाल करता है।
    - **आपका मान:** ${data.bmr} कैलोरी/दिन
+   - **सेहत का खतरा:** कम BMR का मतलब है कि आपका मेटाबॉलिज़्म धीमा है, जिससे वजन बढ़ सकता है। ज़्यादा BMR का मतलब है कि आपको ज़्यादा कैलोरी की ज़रूरत है।
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary">सेहत से जुड़े खतरे</strong>
+<strong class="text-primary">सुधार के लिए सुझाव</strong>
 
-${getHealthRisks()}
+- **खान-पान:** अपनी डाइट में ज़्यादा फल, सब्ज़ियां और सलाद शामिल करें। तली हुई और मीठी चीज़ें कम खाएं।
+- **एक्सरसाइज़:** रोज़ कम से कम 30 मिनट टहलें या कोई हल्की-फुल्की एक्सरसाइज़ करें।
+- **लाइफ़स्टाइल:** पर्याप्त नींद लें (7-8 घंटे) और तनाव कम करने की कोशिश करें।
 </pre>
 </div>
 `;
@@ -235,8 +273,3 @@ export async function handleGenerateReport(
     return { data: null, error: e.message || 'An unexpected error occurred.' };
   }
 }
-
-    
-
-
-

@@ -52,9 +52,9 @@ const generateHealthReportPrompt = ai.definePrompt({
   - Personal Information (Name, Age, Gender).
   - For each health indicator below, provide the analysis in the following order:
     1. A simple explanation in conversational Hindi of what the indicator is.
-    2. The ideal range for that indicator. **The Ideal Range label and its value MUST be in English and the value wrapped in a blue-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**.
+    2. The ideal range for that indicator. **The Ideal Range label and its value MUST be in English and the value wrapped in a colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**.
     3. The user's value and their status (e.g., Normal, High, Low) in conversational Hindi.
-    4. The potential health risks associated with their specific value.
+    4. A detailed explanation of the potential health risks associated with their specific value in conversational Hindi.
   - The indicators to analyze are:
     - BMI and Weight Status
     - Body Fat, Subcutaneous Fat, and Visceral Fat
