@@ -238,90 +238,90 @@ function generateStaticReport(data: HealthReportInput): HealthReportOutput {
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**1. बॉडी मास इंडेक्स (BMI):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> BMI आपकी लंबाई के हिसाब से आपके वजन का एक माप है। यह बताता है कि आपका वजन स्वस्थ है, कम है या ज़्यादा है। यह पूरी सेहत का अकेला पैमाना नहीं है, लेकिन एक ज़रूरी संकेत ज़रूर है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range:</strong> <strong class="text-primary">18.5 - 24.9</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.bmi ? `${data.bmi.toFixed(1)} (${bmiStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getBmiRisk()}
+<strong class="text-primary text-lg">**1. बॉडी मास इंडेक्स (BMI):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> BMI आपकी लंबाई के हिसाब से आपके वजन का एक माप है। यह बताता है कि आपका वजन स्वस्थ है, कम है या ज़्यादा है। यह पूरी सेहत का अकेला पैमाना नहीं है, लेकिन एक ज़रूरी संकेत ज़रूर है।
+   - <strong class="text-primary text-base">Ideal Range:</strong> <strong class="text-primary">18.5 - 24.9</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.bmi ? `${data.bmi.toFixed(1)} (${bmiStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getBmiRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**2. बॉडी फैट (Body Fat %):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> यह आपके शरीर के कुल वजन में फैट (चर्बी) का प्रतिशत बताता है। शरीर को ऊर्जा देने और ज़रूरी काम करने के लिए फैट ज़रूरी है, लेकिन इसकी सही मात्रा होना बहुत महत्वपूर्ण है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range (Male):</strong> <strong class="text-primary">8% - 20%</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range (Female):</strong> <strong class="text-primary">21% - 33%</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.bodyFatPercentage ? `${data.bodyFatPercentage}% (${bodyFatStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getBodyFatRisk()}
+<strong class="text-primary text-lg">**2. बॉडी फैट (Body Fat %):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> यह आपके शरीर के कुल वजन में फैट (चर्बी) का प्रतिशत बताता है। शरीर को ऊर्जा देने और ज़रूरी काम करने के लिए फैट ज़रूरी है, लेकिन इसकी सही मात्रा होना बहुत महत्वपूर्ण है।
+   - <strong class="text-primary text-base">Ideal Range (Male):</strong> <strong class="text-primary">8% - 20%</strong>
+   - <strong class="text-primary text-base">Ideal Range (Female):</strong> <strong class="text-primary">21% - 33%</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.bodyFatPercentage ? `${data.bodyFatPercentage}% (${bodyFatStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getBodyFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> यह वो फैट है जो आपकी त्वचा के ठीक नीचे जमा होता है, जिसे आप महसूस कर सकते हैं। यह शरीर के तापमान को कंट्रोल करने और अंगों को चोट से बचाने में मदद करता है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range (Male):</strong> <strong class="text-primary">8.6% - 16.7%</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range (Female):</strong> <strong class="text-primary">18.5% - 28.7%</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.subcutaneousFat ? `${data.subcutaneousFat}% (${subcutaneousFatStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getSubcutaneousFatRisk()}
+<strong class="text-primary text-lg">**3. चमड़ी के नीचे का फैट (Subcutaneous Fat):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> यह वो फैट है जो आपकी त्वचा के ठीक नीचे जमा होता है, जिसे आप महसूस कर सकते हैं। यह शरीर के तापमान को कंट्रोल करने और अंगों को चोट से बचाने में मदद करता है।
+   - <strong class="text-primary text-base">Ideal Range (Male):</strong> <strong class="text-primary">8.6% - 16.7%</strong>
+   - <strong class="text-primary text-base">Ideal Range (Female):</strong> <strong class="text-primary">18.5% - 28.7%</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.subcutaneousFat ? `${data.subcutaneousFat}% (${subcutaneousFatStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getSubcutaneousFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**4. आंत का फैट (Visceral Fat):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> यह वो फैट है जो आपके पेट के अंदरूनी अंगों (जैसे लिवर, किडनी, आंत) के आस-पास जमा होता है। यह दिखाई नहीं देता, लेकिन सेहत के लिए सबसे ज़्यादा खतरनाक हो सकता है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range:</strong> <strong class="text-primary">1 - 9 (Healthy)</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.visceralFat ? `लेवल ${data.visceralFat} (${visceralFatStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getVisceralFatRisk()}
+<strong class="text-primary text-lg">**4. आंत का फैट (Visceral Fat):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> यह वो फैट है जो आपके पेट के अंदरूनी अंगों (जैसे लिवर, किडनी, आंत) के आस-पास जमा होता है। यह दिखाई नहीं देता, लेकिन सेहत के लिए सबसे ज़्यादा खतरनाक हो सकता है।
+   - <strong class="text-primary text-base">Ideal Range:</strong> <strong class="text-primary">1 - 9 (Healthy)</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.visceralFat ? `लेवल ${data.visceralFat} (${visceralFatStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getVisceralFatRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**5. मांसपेशियां (Skeletal Muscle):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और आपके शरीर को चलने-फिरने, उठने-बैठने और काम करने में मदद करती हैं। ये जितनी ज़्यादा होती हैं, आपका मेटाबॉलिज़्म उतना ही तेज़ होता है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range (Male):</strong> <strong class="text-primary">33% - 40%</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range (Female):</strong> <strong class="text-primary">24% - 30%</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.skeletalMusclePercentage ? `${data.skeletalMusclePercentage}% (${skeletalMuscleStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getSkeletalMuscleRisk()}
+<strong class="text-primary text-lg">**5. मांसपेशियां (Skeletal Muscle):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> ये वो मांसपेशियां हैं जो आपकी हड्डियों से जुड़ी होती हैं और आपके शरीर को चलने-फिरने, उठने-बैठने और काम करने में मदद करती हैं। ये जितनी ज़्यादा होती हैं, आपका मेटाबॉलिज़्म उतना ही तेज़ होता है।
+   - <strong class="text-primary text-base">Ideal Range (Male):</strong> <strong class="text-primary">33% - 40%</strong>
+   - <strong class="text-primary text-base">Ideal Range (Female):</strong> <strong class="text-primary">24% - 30%</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.skeletalMusclePercentage ? `${data.skeletalMusclePercentage}% (${skeletalMuscleStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getSkeletalMuscleRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**6. बॉडी ऐज (Body Age):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म (BMR) के आधार पर आपकी सेहत और फिटनेस का अंदाज़ा लगाती है। यह बताती है कि आपका शरीर आपकी असली उम्र के मुकाबले कितना युवा या बूढ़ा महसूस करता है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal:</strong> आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.bodyAge ? `${data.bodyAge} साल` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getBodyAgeRisk()}
+<strong class="text-primary text-lg">**6. बॉडी ऐज (Body Age):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> बॉडी ऐज आपके शरीर के मेटाबॉलिज़्म (BMR) के आधार पर आपकी सेहत और फिटनेस का अंदाज़ा लगाती है। यह बताती है कि आपका शरीर आपकी असली उम्र के मुकाबले कितना युवा या बूढ़ा महसूस करता है।
+   - <strong class="text-primary text-base">Ideal:</strong> आपकी असली उम्र (${data.age}) के बराबर या उससे कम।
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.bodyAge ? `${data.bodyAge} साल` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getBodyAgeRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**7. बेसल मेटाबोलिक रेट (BMR):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> BMR वो न्यूनतम कैलोरी है जिसकी आपके शरीर को आराम की स्थिति में (बिना कोई काम किए) ज़िंदा रहने और ज़रूरी काम करने (जैसे सांस लेना, दिल का धड़कना, सोचना) के लिए ज़रूरत होती है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.bmr ? `${data.bmr} कैलोरी/दिन` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${data.bmr ? 'आपका BMR यह बताता है कि आपका मेटाबॉलिज़्म कितना तेज़ है। कम BMR का मतलब है कि आपका शरीर कम कैलोरी जलाता है, जिससे वजन बढ़ सकता है। ज़्यादा BMR का मतलब है कि आपको ज़्यादा कैलोरी की ज़रूरत है।' : noDataMessage}
+<strong class="text-primary text-lg">**7. बेसल मेटाबोलिक रेट (BMR):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> BMR वो न्यूनतम कैलोरी है जिसकी आपके शरीर को आराम की स्थिति में (बिना कोई काम किए) ज़िंदा रहने और ज़रूरी काम करने (जैसे सांस लेना, दिल का धड़कना, सोचना) के लिए ज़रूरत होती है।
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.bmr ? `${data.bmr} कैलोरी/दिन` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${data.bmr ? 'आपका BMR यह बताता है कि आपका मेटाबॉलिज़्म कितना तेज़ है। कम BMR का मतलब है कि आपका शरीर कम कैलोरी जलाता है, जिससे वजन बढ़ सकता है। ज़्यादा BMR का मतलब है कि आपको ज़्यादा कैलोरी की ज़रूरत है।' : noDataMessage}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**8. ब्लड प्रेशर (Blood Pressure):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> ब्लड प्रेशर आपकी खून की नलियों (धमनियों) की दीवारों पर खून द्वारा लगाए गए दबाव का माप है। इसमें दो नंबर होते हैं: सिस्टोलिक (जब दिल धड़कता है) और डायस्टोलिक (जब दिल आराम करता है)। यह दिल की सेहत का एक बहुत ज़रूरी संकेत है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range:</strong> <strong class="text-primary">Less than 120/80 mmHg</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.systolicBP && data.diastolicBP ? `${data.systolicBP}/${data.diastolicBP} mmHg (${bloodPressureStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getBloodPressureRisk()}
+<strong class="text-primary text-lg">**8. ब्लड प्रेशर (Blood Pressure):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> ब्लड प्रेशर आपकी खून की नलियों (धमनियों) की दीवारों पर खून द्वारा लगाए गए दबाव का माप है। इसमें दो नंबर होते हैं: सिस्टोलिक (जब दिल धड़कता है) और डायस्टोलिक (जब दिल आराम करता है)। यह दिल की सेहत का एक बहुत ज़रूरी संकेत है।
+   - <strong class="text-primary text-base">Ideal Range:</strong> <strong class="text-primary">Less than 120/80 mmHg</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.systolicBP && data.diastolicBP ? `${data.systolicBP}/${data.diastolicBP} mmHg (${bloodPressureStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getBloodPressureRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">**9. ब्लड शुगर (Fasting Blood Sugar):**</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> यह आपके खून में ग्लूकोज़ (एक तरह की चीनी) की मात्रा को मापता है, जब आपने कुछ घंटों से कुछ खाया न हो। यह डायबिटीज़ के खतरे का पता लगाने के लिए एक महत्वपूर्ण टेस्ट है।
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range:</strong> <strong class="text-primary">70 - 99 mg/dL</strong>
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> ${data.bloodSugar ? `${data.bloodSugar} mg/dL (${bloodSugarStatus})` : 'N/A'}
-   - <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> ${getBloodSugarRisk()}
+<strong class="text-primary text-lg">**9. ब्लड शुगर (Fasting Blood Sugar):**</strong>
+   - <strong class="text-primary text-base">इसका मतलब है:</strong> यह आपके खून में ग्लूकोज़ (एक तरह की चीनी) की मात्रा को मापता है, जब आपने कुछ घंटों से कुछ खाया न हो। यह डायबिटीज़ के खतरे का पता लगाने के लिए एक महत्वपूर्ण टेस्ट है।
+   - <strong class="text-primary text-base">Ideal Range:</strong> <strong class="text-primary">70 - 99 mg/dL</strong>
+   - <strong class="text-primary text-base">आपका मान:</strong> ${data.bloodSugar ? `${data.bloodSugar} mg/dL (${bloodSugarStatus})` : 'N/A'}
+   - <strong class="text-primary text-base">Analysis:</strong> ${getBloodSugarRisk()}
 </pre>
 </div>
 <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg">
 <pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">
-<strong class="text-primary text-lg" style="border-bottom: 2px double;">Overall Health Risk</strong>
+<strong class="text-primary text-lg">Overall Health Risk</strong>
 
 ${getOverallHealthRisks()}
 </pre>
