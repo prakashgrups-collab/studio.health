@@ -43,18 +43,18 @@ const formSchema = z.object({
     required_error: 'A date of birth is required.',
   }),
   gender: z.enum(['Male', 'Female', 'Other']),
-  height: z.coerce.number().positive('Height must be a positive number.'),
-  weight: z.coerce.number().positive('Weight must be a positive number.'),
-  bodyFatPercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
-  subcutaneousFat: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
-  bmi: z.coerce.number().positive('BMI must be a positive number.'),
-  bmr: z.coerce.number().int().positive('BMR must be a positive number.'),
-  visceralFat: z.coerce.number().positive('Visceral Fat must be a positive number.'),
-  bodyAge: z.coerce.number().int().positive('Body Age must be a positive number.'),
-  skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
-  bloodSugar: z.coerce.number().positive('Blood Sugar must be a positive number.'),
-  systolicBP: z.coerce.number().int().positive('Systolic BP must be a positive integer.'),
-  diastolicBP: z.coerce.number().int().positive('Diastolic BP must be a positive integer.'),
+  height: z.coerce.number().positive('Height must be a positive number.').optional().or(z.literal('')),
+  weight: z.coerce.number().positive('Weight must be a positive number.').optional().or(z.literal('')),
+  bodyFatPercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.').optional().or(z.literal('')),
+  subcutaneousFat: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.').optional().or(z.literal('')),
+  bmi: z.coerce.number().positive('BMI must be a positive number.').optional().or(z.literal('')),
+  bmr: z.coerce.number().int().positive('BMR must be a positive number.').optional().or(z.literal('')),
+  visceralFat: z.coerce.number().positive('Visceral Fat must be a positive number.').optional().or(z.literal('')),
+  bodyAge: z.coerce.number().int().positive('Body Age must be a positive number.').optional().or(z.literal('')),
+  skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.').optional().or(z.literal('')),
+  bloodSugar: z.coerce.number().positive('Blood Sugar must be a positive number.').optional().or(z.literal('')),
+  systolicBP: z.coerce.number().int().positive('Systolic BP must be a positive integer.').optional().or(z.literal('')),
+  diastolicBP: z.coerce.number().int().positive('Diastolic BP must be a positive integer.').optional().or(z.literal('')),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -80,18 +80,18 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
     defaultValues: {
       name: '',
       gender: undefined,
-      height: 0,
-      weight: 0,
-      bodyFatPercentage: 0,
-      subcutaneousFat: 0,
-      bmi: 0,
-      bmr: 0,
-      visceralFat: 0,
-      bodyAge: 0,
-      skeletalMusclePercentage: 0,
-      bloodSugar: 0,
-      systolicBP: 0,
-      diastolicBP: 0,
+      height: '',
+      weight: '',
+      bodyFatPercentage: '',
+      subcutaneousFat: '',
+      bmi: '',
+      bmr: '',
+      visceralFat: '',
+      bodyAge: '',
+      skeletalMusclePercentage: '',
+      bloodSugar: '',
+      systolicBP: '',
+      diastolicBP: '',
     },
   });
 
@@ -100,6 +100,18 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
     const submissionData: HealthReportInput = {
       ...values,
       age,
+      height: values.height || 0,
+      weight: values.weight || 0,
+      bodyFatPercentage: values.bodyFatPercentage || 0,
+      subcutaneousFat: values.subcutaneousFat || 0,
+      bmi: values.bmi || 0,
+      bmr: values.bmr || 0,
+      visceralFat: values.visceralFat || 0,
+      bodyAge: values.bodyAge || 0,
+      skeletalMusclePercentage: values.skeletalMusclePercentage || 0,
+      bloodSugar: values.bloodSugar || 0,
+      systolicBP: values.systolicBP || 0,
+      diastolicBP: values.diastolicBP || 0,
     };
     onSubmit(submissionData);
   };
@@ -111,7 +123,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
           <CardHeader>
             <CardTitle>Health Data Input</CardTitle>
             <CardDescription>
-              All fields are required to generate an accurate report.
+              Fields marked with * are required. Others are optional.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -120,7 +132,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>Name *</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., Jane Doe" {...field} />
                   </FormControl>
@@ -178,7 +190,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
 
                 return (
                   <FormItem>
-                    <FormLabel>Date of Birth</FormLabel>
+                    <FormLabel>Date of Birth *</FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
@@ -224,7 +236,7 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gender</FormLabel>
+                  <FormLabel>Gender *</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -416,3 +428,5 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
     </Card>
   );
 }
+
+    

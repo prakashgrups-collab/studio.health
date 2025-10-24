@@ -16,18 +16,18 @@ const HealthReportInputSchema = z.object({
   name: z.string().describe('User\'s name'),
   age: z.number().describe('User\'s age'),
   gender: z.string().describe('User\'s gender'),
-  height: z.number().describe('User\'s height in cm'),
-  weight: z.number().describe('User\'s weight in kg'),
-  bodyFatPercentage: z.number().describe('User\'s body fat percentage'),
-  subcutaneousFat: z.number().describe("User's subcutaneous fat percentage"),
-  bmi: z.number().describe('User\'s BMI'),
-  bmr: z.number().describe('User\'s BMR'),
-  visceralFat: z.number().describe('User\'s visceral fat level'),
-  bodyAge: z.number().describe('User\'s body age'),
-  skeletalMusclePercentage: z.number().describe('User\'s skeletal muscle percentage'),
-  bloodSugar: z.number().describe("User's fasting blood sugar level in mg/dL"),
-  systolicBP: z.number().describe('User\'s systolic blood pressure in mmHg'),
-  diastolicBP: z.number().describe('User\'s diastolic blood pressure in mmHg'),
+  height: z.number().describe('User\'s height in cm').optional(),
+  weight: z.number().describe('User\'s weight in kg').optional(),
+  bodyFatPercentage: z.number().describe('User\'s body fat percentage').optional(),
+  subcutaneousFat: z.number().describe("User's subcutaneous fat percentage").optional(),
+  bmi: z.number().describe('User\'s BMI').optional(),
+  bmr: z.number().describe('User\'s BMR').optional(),
+  visceralFat: z.number().describe('User\'s visceral fat level').optional(),
+  bodyAge: z.number().describe('User\'s body age').optional(),
+  skeletalMusclePercentage: z.number().describe('User\'s skeletal muscle percentage').optional(),
+  bloodSugar: z.number().describe("User's fasting blood sugar level in mg/dL").optional(),
+  systolicBP: z.number().describe('User\'s systolic blood pressure in mmHg').optional(),
+  diastolicBP: z.number().describe('User\'s diastolic blood pressure in mmHg').optional(),
 });
 export type HealthReportInput = z.infer<typeof HealthReportInputSchema>;
 
@@ -59,6 +59,8 @@ const generateHealthReportPrompt = ai.definePrompt({
   2.  <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range:</strong> The ideal range for that indicator. **The 'Ideal Range' label and its value MUST be in English, and the value should be wrapped in a green-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**. For gender-specific ranges, provide both.
   3.  <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> The user's specific value and their status (e.g., Normal, High, Low) in conversational Hindi.
   4.  <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> A very detailed and comprehensive explanation in conversational Hindi of the potential health risks associated with their specific value. Be very specific about the risks.
+
+  If a value for a health indicator is not provided or is 0, you must state that the data was not provided for that section and that you cannot perform an analysis. For example: "इस सेक्शन के लिए डेटा प्रदान नहीं किया गया था, इसलिए विश्लेषण नहीं किया जा सकता।" Do not attempt to analyze it.
 
   The indicators to analyze are:
   - BMI and Weight Status
@@ -117,4 +119,6 @@ const generateHealthReportFlow = ai.defineFlow(
     return output!;
   }
 );
+    
+
     
