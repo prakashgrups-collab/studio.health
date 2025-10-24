@@ -25,6 +25,9 @@ const HealthReportInputSchema = z.object({
   visceralFat: z.number().describe('User\'s visceral fat level'),
   bodyAge: z.number().describe('User\'s body age'),
   skeletalMusclePercentage: z.number().describe('User\'s skeletal muscle percentage'),
+  bloodSugar: z.number().describe("User's fasting blood sugar level in mg/dL"),
+  systolicBP: z.number().describe('User\'s systolic blood pressure in mmHg'),
+  diastolicBP: z.number().describe('User\'s diastolic blood pressure in mmHg'),
 });
 export type HealthReportInput = z.infer<typeof HealthReportInputSchema>;
 
@@ -46,16 +49,16 @@ const generateHealthReportPrompt = ai.definePrompt({
   **Crucially, the entire report must be in simple, conversational Hindi (bolchal wali bhasha), as if you are a friendly health advisor talking to a friend. Avoid formal and technical Hindi words.**
 
   The report should be structured in HTML with TailwindCSS classes. Each section should be wrapped in a 'report-section' div like this: <div class="report-section mb-4 p-4 bg-muted/30 rounded-lg"><pre class="whitespace-pre-wrap font-body text-base bg-transparent p-0 border-0">...</pre></div>.
-  - Use <strong class="text-primary text-lg"> for main headings.
-  - Use <strong class="text-primary text-base"> for sub-headings.
+  - Use <strong class="text-primary text-lg" style="border-bottom: 2px double;"> for main headings.
+  - Use <strong class="text-primary text-base" style="border-bottom: 2px double;"> for sub-headings.
   - Use <strong class="text-base"> for labels like Name, Age etc. in the header.
 
   The report should analyze the following health data and for each indicator, you MUST provide the analysis in the following order:
   
-  1.  <strong class="text-primary text-base">इसका मतलब है:</strong> A very detailed, simple, and comprehensive explanation in conversational Hindi of what the indicator is and why it's important.
-  2.  <strong class="text-primary text-base">Ideal Range:</strong> The ideal range for that indicator. **The 'Ideal Range' label and its value MUST be in English, and the value should be wrapped in a green-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**. For gender-specific ranges, provide both.
-  3.  <strong class="text-primary text-base">आपका मान:</strong> The user's specific value and their status (e.g., Normal, High, Low) in conversational Hindi.
-  4.  <strong class="text-primary text-base">Analysis:</strong> A very detailed and comprehensive explanation in conversational Hindi of the potential health risks associated with their specific value. Be very specific about the risks.
+  1.  <strong class="text-primary text-base" style="border-bottom: 2px double;">इसका मतलब है:</strong> A very detailed, simple, and comprehensive explanation in conversational Hindi of what the indicator is and why it's important.
+  2.  <strong class="text-primary text-base" style="border-bottom: 2px double;">Ideal Range:</strong> The ideal range for that indicator. **The 'Ideal Range' label and its value MUST be in English, and the value should be wrapped in a green-colored span like this: <strong class="text-primary">18.5 - 24.9</strong>**. For gender-specific ranges, provide both.
+  3.  <strong class="text-primary text-base" style="border-bottom: 2px double;">आपका मान:</strong> The user's specific value and their status (e.g., Normal, High, Low) in conversational Hindi.
+  4.  <strong class="text-primary text-base" style="border-bottom: 2px double;">Analysis:</strong> A very detailed and comprehensive explanation in conversational Hindi of the potential health risks associated with their specific value. Be very specific about the risks.
 
   The indicators to analyze are:
   - BMI and Weight Status
@@ -63,8 +66,10 @@ const generateHealthReportPrompt = ai.definePrompt({
   - Body Age
   - Skeletal Muscle
   - BMR
+  - Blood Pressure
+  - Blood Sugar
 
-  - A final section titled "<strong class="text-primary text-lg">Overall Health Risk</strong>" that summarizes all the potential health risks identified in the report in a detailed and comprehensive manner. Do NOT include improvement suggestions.
+  - A final section titled "<strong class="text-primary text-lg" style="border-bottom: 2px double;">Overall Health Risk</strong>" that summarizes all the potential health risks identified in the report in a detailed and comprehensive manner. Do NOT include improvement suggestions.
 
   Health Data:
   Name: {{{name}}}
@@ -79,6 +84,8 @@ const generateHealthReportPrompt = ai.definePrompt({
   Visceral Fat: {{{visceralFat}}}
   Body Age: {{{bodyAge}}}
   Skeletal Muscle: {{{skeletalMusclePercentage}}}%
+  Blood Sugar: {{{bloodSugar}}} mg/dL
+  Blood Pressure: {{{systolicBP}}}/{{{diastolicBP}}} mmHg
 
   Make sure the report is extremely detailed, comprehensive, easy to understand, and gives a clear picture of health risks in a friendly tone.
   `,
@@ -110,5 +117,4 @@ const generateHealthReportFlow = ai.defineFlow(
     return output!;
   }
 );
-
     

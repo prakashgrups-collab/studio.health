@@ -52,6 +52,9 @@ const formSchema = z.object({
   visceralFat: z.coerce.number().positive('Visceral Fat must be a positive number.'),
   bodyAge: z.coerce.number().int().positive('Body Age must be a positive number.'),
   skeletalMusclePercentage: z.coerce.number().min(0, 'Cannot be negative.').max(100, 'Cannot exceed 100.'),
+  bloodSugar: z.coerce.number().positive('Blood Sugar must be a positive number.'),
+  systolicBP: z.coerce.number().int().positive('Systolic BP must be a positive integer.'),
+  diastolicBP: z.coerce.number().int().positive('Diastolic BP must be a positive integer.'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -86,6 +89,9 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
       visceralFat: 0,
       bodyAge: 0,
       skeletalMusclePercentage: 0,
+      bloodSugar: 0,
+      systolicBP: 0,
+      diastolicBP: 0,
     },
   });
 
@@ -350,6 +356,45 @@ export function HealthReportForm({ onSubmit, isLoading }: HealthReportFormProps)
                   <FormLabel>Skeletal Muscle %</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="e.g., 35" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="bloodSugar"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Blood Sugar (Fasting) mg/dL</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 90" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="systolicBP"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Systolic BP (mmHg)</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 120" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="diastolicBP"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Diastolic BP (mmHg)</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="e.g., 80" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
